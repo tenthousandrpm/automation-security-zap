@@ -12,7 +12,7 @@ from typing import Any
 
 import httpx
 
-from framework.api_definition import endpoint_of, from_traffic
+from framework.api_definition import ApiDefinition
 
 # The scan can't know a session's id in advance, so this one never succeeds.
 WITHOUT_SUCCESS = "DELETE /auth/sessions/{session_id}/"
@@ -34,17 +34,17 @@ def unreached(requests: list[dict[str, Any]]) -> list[str]:
     One that needs a login must have succeeded. Other answers don't prove that the login was
     accepted: the Backend refuses a login with a 401 in some places and a 500 in others.
     """
-    definition = from_traffic(requests)
+    definition = ApiDefinition.from_traffic(requests)
     operations = [
         Operation(method.upper(), path, needs_login="security" in details)
-        for path, methods in definition["paths"].items()
+        for path, methods in definition.paths.items()
         for method, details in methods.items()
     ]
 
     statuses: dict[Operation, list[int]] = {}
     for entry in requests:
         request = entry["request"]
-        endpoint = endpoint_of(request["url"], definition)
+        endpoint = definition.endpoint_of(request["url"])
         for operation in operations:
             if (request["method"], endpoint) == (operation.method, operation.path) and (
                 not operation.needs_login or _sent_a_login(request)

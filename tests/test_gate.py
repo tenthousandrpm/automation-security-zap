@@ -6,12 +6,13 @@ from typing import Any
 
 import pytest
 
-from framework.gate import UnexplainedEntry, Verdict
+from framework.api_definition import ApiDefinition
+from framework.gate import InvalidEntry, Verdict
 from framework.gate import judge as judge_with_definition
 
 # Saved from a real quick scan of the Backend.
 SAVED = Path(__file__).parent / "data"
-API_DEFINITION = json.loads((SAVED / "openapi.json").read_text())
+API_DEFINITION = ApiDefinition(json.loads((SAVED / "openapi.json").read_text()))
 
 
 def judge(
@@ -165,8 +166,8 @@ def test_a_saved_scan_is_judged_by_endpoint_pattern() -> None:
 
 @pytest.mark.parametrize(
     "explanation",
-    [{}, {"issue": None}, {"reason": ""}, {"reason": "  "}],
-    ids=["neither", "empty issue", "empty reason", "blank reason"],
+    [{}, {"issue": None}, {"reason": ""}, {"reason": "  "}, {"issue": "TODO"}, {"issue": True}],
+    ids=["neither", "empty issue", "empty reason", "blank reason", "text as issue", "yes as issue"],
 )
 def test_an_entry_with_neither_an_issue_nor_a_reason_is_rejected_by_name(
     explanation: dict[str, Any],
@@ -177,8 +178,36 @@ def test_an_entry_with_neither_an_issue_nor_a_reason_is_rejected_by_name(
         "alerts": [{"method": "GET", "endpoint": "/api/tags"}],
     }
 
-    with pytest.raises(UnexplainedEntry, match="10038 CSP Header Not Set"):
+    with pytest.raises(InvalidEntry, match="10038 CSP Header Not Set"):
         judge(zap_report(), known=[KNOWN, entry | explanation])
+
+
+@pytest.mark.parametrize(
+    "alert",
+    [
+        {"method": "GET", "endpoint": "/api/articles", "paramter": "tag"},
+        {"method": "get", "endpoint": "/api/articles"},
+        {"method": "GET", "endpoint": "/api/articles/one"},
+        {"method": "GET", "endpoint": "/api/articles/{id}"},
+        {"method": "GET"},
+    ],
+    ids=["misspelled key", "lower-case method", "address", "wrong pattern", "no endpoint"],
+)
+def test_an_entry_that_would_match_the_wrong_alerts_or_none_is_rejected_by_name(
+    alert: dict[str, str],
+) -> None:
+    entry = {"rule": 10038, "name": "CSP Header Not Set", "reason": "Checked", "alerts": [alert]}
+
+    with pytest.raises(InvalidEntry, match="10038 CSP Header Not Set"):
+        judge(zap_report(), known=[entry])
+
+
+@pytest.mark.parametrize("missing", ["rule", "alerts"])
+def test_an_incomplete_entry_is_rejected_by_position(missing: str) -> None:
+    entry = {key: value for key, value in KNOWN.items() if key != missing}
+
+    with pytest.raises(InvalidEntry, match="Entry 2"):
+        judge(zap_report(), known=[KNOWN, entry])
 
 
 def test_an_entry_with_an_issue_needs_no_reason() -> None:
@@ -219,3 +248,17 @@ def test_the_verdict_gives_its_reasons() -> None:
         "Warning, Known Alert not reported: 90022, POST /auth/login/",
         "Warning, Known Alert not reported: 90022, GET /api/articles, parameter tag",
     ]
+
+
+def test_a_known_alert_that_became_informational_is_not_missing() -> None:
+    report = zap_report(zap_alert(risk="0"))
+    known = KNOWN | {"alerts": [{"method": "POST", "endpoint": "/auth/login/"}]}
+
+    assert judge(report, known=[known], full_scan=True).missing == []
+
+
+def test_an_alert_reported_with_two_risks_counts_with_the_higher_one() -> None:
+    report = zap_report(zap_alert(risk="0"), zap_alert(risk="3"))
+
+    [reason] = judge(report, known=[]).reasons
+    assert reason.startswith("New Alert (High)")

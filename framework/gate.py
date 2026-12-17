@@ -8,16 +8,23 @@ import argparse
 import json
 import sys
 from dataclasses import dataclass, field
+from enum import IntEnum
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any, Self
 
 import yaml
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, ValidationError, model_validator
 
-from framework.api_definition import endpoint_of, from_traffic
+from framework.api_definition import ApiDefinition
 
-# ZAP's `riskcode` is the position in this list. An Informational Alert never fails the run.
-RISKS = ["Informational", "Low", "Medium", "High"]
-INFORMATIONAL = 0
+
+class Risk(IntEnum):
+    """ZAP's `riskcode`."""
+
+    INFORMATIONAL = 0
+    LOW = 1
+    MEDIUM = 2
+    HIGH = 3
 
 
 @dataclass(frozen=True)
@@ -30,15 +37,44 @@ class Alert:
     parameter: str
     # Only for people. A Known Alert has no risk, because ZAP decides it.
     name: str = field(compare=False)
-    risk: str = field(compare=False, default="")
+    risk: Risk | None = field(compare=False, default=None)
 
     def __str__(self) -> str:
         parameter = f", parameter {self.parameter}" if self.parameter else ""
         return f"{f'{self.rule} {self.name}'.strip()}, {self.method} {self.endpoint}{parameter}"
 
 
-class UnexplainedEntry(Exception):
-    """An entry in the list of Known Alerts has neither an issue nor a reason."""
+class InvalidEntry(Exception):
+    """An entry in the list of Known Alerts is unexplained, or wouldn't match what it says."""
+
+
+class KnownAddress(BaseModel):
+    # A misspelled key is rejected. Ignoring `paramter` would silence another Alert.
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    method: Annotated[str, Field(pattern="^[A-Z]+$")]
+    endpoint: str
+    parameter: str = ""
+
+
+class KnownEntry(BaseModel):
+    """One judgement, which can cover the same Alert at several addresses."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    rule: int
+    name: str = ""
+    issue: PositiveInt | None = None
+    reason: str | None = None
+    alerts: Annotated[list[KnownAddress], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def is_explained(self) -> Self:
+        if self.issue is None and not (self.reason or "").strip():
+            raise ValueError(
+                "it has neither the issue of its Finding nor the reason why it is a False Alarm"
+            )
+        return self
 
 
 @dataclass(frozen=True)
@@ -49,9 +85,11 @@ class Verdict:
 
     @property
     def reasons(self) -> list[str]:
-        return [f"New Alert ({alert.risk}): {alert}" for alert in self.new] + [
-            f"Warning, Known Alert not reported: {alert}" for alert in self.missing
-        ]
+        return [
+            f"New Alert ({alert.risk.name.capitalize()}): {alert}"
+            for alert in self.new
+            if alert.risk
+        ] + [f"Warning, Known Alert not reported: {alert}" for alert in self.missing]
 
     @property
     def passed(self) -> bool:
@@ -61,57 +99,59 @@ class Verdict:
 def judge(
     report: dict[str, Any],
     known: list[dict[str, Any]],
-    api_definition: dict[str, Any],
+    api_definition: ApiDefinition,
     *,
     full_scan: bool,
 ) -> Verdict:
     """Judge ZAP's `traditional-json` report against the entries of `known-alerts.yaml`."""
-    listed = _known_alerts(known)
-    # Without duplicates: the same problem on two articles is one Alert.
-    alerts = dict.fromkeys(_alerts(report, api_definition))
+    listed = _known_alerts(known, api_definition)
+    alerts = _alerts(report, api_definition)
     return Verdict(
-        new=[alert for alert in alerts if alert not in listed],
+        new=[alert for alert in alerts if alert.risk != Risk.INFORMATIONAL and alert not in listed],
         # A quick scan can't report the Alerts that need an attack, so it says nothing about them.
         missing=[alert for alert in listed if alert not in alerts] if full_scan else [],
     )
 
 
-def _known_alerts(entries: list[dict[str, Any]]) -> list[Alert]:
-    for entry in entries:
-        if not entry.get("issue") and not (entry.get("reason") or "").strip():
-            raise UnexplainedEntry(
-                f"The entry for {entry['rule']} {entry.get('name', '')} has neither the issue of "
-                "its Finding nor the reason why it is a False Alarm."
+def _known_alerts(entries: list[dict[str, Any]], api_definition: ApiDefinition) -> list[Alert]:
+    listed = []
+    for position, content in enumerate(entries, start=1):
+        label = f"Entry {position} ({content.get('rule')} {content.get('name', '')})"
+        try:
+            entry = KnownEntry.model_validate(content)
+        except ValidationError as error:
+            problems = "; ".join(
+                f"{'.'.join(map(str, problem['loc']))} {problem['msg']}".strip()
+                for problem in error.errors()
             )
-    return [
-        Alert(
-            rule=entry["rule"],
-            method=alert["method"],
-            endpoint=alert["endpoint"],
-            parameter=alert.get("parameter", ""),
-            name=entry.get("name", ""),
-        )
-        for entry in entries
-        for alert in entry["alerts"]
-    ]
+            raise InvalidEntry(f"{label}: {problems}") from error
+        for alert in entry.alerts:
+            pattern = api_definition.endpoint_of(alert.endpoint)
+            if pattern != alert.endpoint:
+                raise InvalidEntry(f"{label}: write {alert.endpoint} as {pattern}")
+            listed.append(
+                Alert(entry.rule, alert.method, alert.endpoint, alert.parameter, entry.name)
+            )
+    return listed
 
 
-def _alerts(report: dict[str, Any], api_definition: dict[str, Any]) -> list[Alert]:
-    return [
+def _alerts(report: dict[str, Any], api_definition: ApiDefinition) -> list[Alert]:
+    alerts = [
         Alert(
             rule=int(alert["pluginid"]),
             method=instance["method"],
             # The query isn't part of the endpoint: the parameter already names what matters in it.
-            endpoint=endpoint_of(instance["uri"], api_definition),
+            endpoint=api_definition.endpoint_of(instance["uri"]),
             parameter=instance["param"],
             name=alert["name"],
-            risk=RISKS[int(alert["riskcode"])],
+            risk=Risk(int(alert["riskcode"])),
         )
         for site in report["site"]
         for alert in site["alerts"]
-        if int(alert["riskcode"]) > INFORMATIONAL
         for instance in alert["instances"]
     ]
+    # The same problem on two articles is one Alert. If their risks differ, the highest counts.
+    return list(dict.fromkeys(sorted(alerts, key=lambda alert: alert.risk or 0, reverse=True)))
 
 
 def main() -> int:
@@ -128,9 +168,11 @@ def main() -> int:
     requests = json.loads(args.traffic.read_text())["log"]["entries"]
     known = yaml.safe_load(args.known_alerts.read_text()) or []
     try:
-        verdict = judge(report, known, from_traffic(requests), full_scan=args.full_scan)
-    except UnexplainedEntry as error:
-        print(f"Alert gate: FAILED. {args.known_alerts} is invalid. {error}")
+        verdict = judge(
+            report, known, ApiDefinition.from_traffic(requests), full_scan=args.full_scan
+        )
+    except InvalidEntry as error:
+        print(f"Alert gate: FAILED. {args.known_alerts} is invalid. {error}.")
         return 1
 
     if verdict.passed:
