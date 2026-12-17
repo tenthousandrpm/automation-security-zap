@@ -1,0 +1,69 @@
+services:
+  db:
+    image: postgres:18.7
+    networks: [data]
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: realworld
+    healthcheck:
+      # Over TCP, because the image's first-run setup briefly accepts socket connections only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Keeps the secret key committed in its settings: it signs the login tokens, so replacing it
+  # would hide a likely problem (ADR 0002).
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend/Dockerfile
+      additional_contexts:
+        image-files: ./docker/backend
+    networks: [published, data, scan]
+    ports:
+      # Only on this machine, because the Backend is attacked on purpose.
+      - "127.0.0.1:${BACKEND_PORT:-8003}:8000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/realworld
+      ALLOWED_HOSTS: backend;localhost;127.0.0.1
+      DEBUG: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen("http://localhost:8000/api/tags")
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  zap:
+    image: zaproxy/zap-stable:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
+    # Only started by the scan commands, not by `make up`.
+    profiles: [zap]
+    # The only network it is on has no way out, so it can't contact any host but the Backend.
+    networks: [scan]
+    # ZAP fills in variables itself, except in the `delay` job, which would refuse PAUSE.
+    command:
+      - sh
+      - -c
+      - |
+        sed "s/[$$]{PAUSE}/$$PAUSE/" /zap/plans/quick-scan.yaml > /tmp/plan.yaml
+        exec zap.sh -cmd -silent -autorun /tmp/plan.yaml
+    environment:
+      SCAN_PASSWORD: "${SCAN_PASSWORD:-correct-horse-battery}"
+      PAUSE: "${PAUSE:-00:00:00}"
+    volumes:
+      - ./zap:/zap/plans:ro
+      - ./results:/zap/wrk
+
+networks:
+  published:
+  data:
+    internal: true
+  scan:
+    internal: true
