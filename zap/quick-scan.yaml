@@ -1,0 +1,121 @@
+# The quick scan: ZAP sends ordinary requests to the Backend and observes the traffic, without
+# attacking. The users, articles and comments named here are created by framework/test_data.py.
+env:
+  contexts:
+    - name: Backend
+      urls: ["http://backend:8000"]
+      includePaths: ["http://backend:8000/.*"]
+      authentication:
+        method: json
+        parameters:
+          loginPageUrl: http://backend:8000/api/users/login
+          loginRequestUrl: http://backend:8000/api/users/login
+          loginRequestBody: '{"user":{"email":"{%username%}","password":"{%password%}"}}'
+        # The Backend gives this answer when a login is missing, expired or ended. ZAP then logs
+        # in again and repeats the request.
+        verification:
+          method: response
+          loggedOutRegex: '\Q"token": ["is missing"]\E'
+      sessionManagement:
+        method: headers
+        parameters:
+          # Not `Token`, which the login library's own endpoints refuse.
+          Authorization: "Bearer {%json:user.token%}"
+      users:
+        - name: alice
+          credentials:
+            username: alice@example.com
+            password: ${SCAN_PASSWORD}
+  configs:
+    # ZAP normally lists only 5 addresses for an Alert that it calls systemic. The Alert gate needs
+    # all of them, because the 5 could be others in the next run.
+    alert.systemicLimit: "0"
+    # Values for the imported requests, so that they reach existing content. They replace default
+    # values that the Backend has no use for: a colour, a phone number and a URL.
+    formhandler.fields.field(0).fieldId: slug
+    formhandler.fields.field(0).value: bob-article-1
+    formhandler.fields.field(4).fieldId: username
+    formhandler.fields.field(4).value: bob
+    formhandler.fields.field(5).fieldId: comment_id
+    # Alice's comment on that article.
+    formhandler.fields.field(5).value: "7"
+  parameters:
+    failOnError: true
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 0
+      scanOnlyInScope: true
+
+  - type: openapi
+    parameters:
+      apiUrl: http://backend:8000/openapi.json
+      targetUrl: http://backend:8000
+      context: Backend
+      user: alice
+
+  # The import sends invalid JSON to both PUT endpoints, and only refused requests to some others.
+  # These succeed, so that ZAP sees the normal responses too.
+  - type: requestor
+    parameters:
+      user: alice
+    requests:
+      - url: http://backend:8000/api/users
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '{"user":{"username":"carol","email":"carol@example.com","password":"a-new-password"}}'
+        responseCode: 201
+      - url: http://backend:8000/api/user
+        method: PUT
+        headers: ["Content-Type: application/json"]
+        data: '{"user":{"bio":"Changed by the scan"}}'
+        responseCode: 200
+      - url: http://backend:8000/api/articles/alice-article-1
+        method: PUT
+        headers: ["Content-Type: application/json"]
+        data: '{"article":{"body":"Changed by the scan"}}'
+        responseCode: 200
+      - url: http://backend:8000/api/articles/alice-article-2
+        method: DELETE
+        responseCode: 204
+      - url: http://backend:8000/auth/login/
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '{"username":"alice@example.com","password":"${SCAN_PASSWORD}"}'
+        responseCode: 200
+
+  # `make scan PAUSE=00:06:00` outlasts the token's five minutes, to show that ZAP logs in again.
+  - type: delay
+    parameters:
+      time: ${PAUSE}
+  - type: requestor
+    parameters:
+      user: alice
+    requests:
+      - url: http://backend:8000/api/user
+        responseCode: 200
+      # Last, because it ends the login. The import only sends it after `/auth/logout/`, when it fails.
+      - url: http://backend:8000/auth/logout/all/
+        method: POST
+        responseCode: 200
+
+  - type: passiveScan-wait
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: report.json
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: report.html
+      reportTitle: Quick scan of the Backend
+  - type: export
+    parameters:
+      type: har
+      source: history
+      fileName: /zap/wrk/traffic.har
