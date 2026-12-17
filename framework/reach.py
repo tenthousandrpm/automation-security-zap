@@ -8,6 +8,7 @@ import base64
 import json
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -16,32 +17,44 @@ UNAUTHORIZED = 401
 OK = 200
 
 
+@dataclass(frozen=True)
+class Operation:
+    method: str
+    path: str
+    needs_login: bool
+
+    def __str__(self) -> str:
+        return f"{self.method} {self.path}"
+
+
 def unreached(requests: list[dict[str, Any]]) -> list[str]:
     """Name each operation that ZAP didn't reach, and why."""
     operations = [
-        (method.upper(), path, "security" in operation)
+        Operation(method.upper(), path, needs_login="security" in details)
         for path, methods in _api_definition(requests)["paths"].items()
-        for method, operation in methods.items()
+        for method, details in methods.items()
     ]
     # Fixed paths before patterns, so that /api/articles/feed isn't taken for an article's slug.
-    operations.sort(key=lambda operation: operation[1].count("{"))
+    operations.sort(key=lambda operation: operation.path.count("{"))
 
-    statuses: dict[tuple[str, str], list[int]] = {}
+    statuses: dict[Operation, list[int]] = {}
     for entry in requests:
         request = entry["request"]
-        for method, path, needs_login in operations:
-            if request["method"] == method and _matches(path, request["url"]):
-                if not needs_login or _sent_a_login(request):
-                    statuses.setdefault((method, path), []).append(entry["response"]["status"])
+        for operation in operations:
+            if request["method"] == operation.method and _matches(operation.path, request["url"]):
+                if not operation.needs_login or _sent_a_login(request):
+                    statuses.setdefault(operation, []).append(entry["response"]["status"])
                 break
 
     problems = []
-    for method, path, needs_login in operations:
-        seen = statuses.get((method, path), [])
+    for operation in operations:
+        seen = statuses.get(operation, [])
         if not seen:
-            problems.append(f"{method} {path}: no {'logged-in ' if needs_login else ''}request")
-        elif needs_login and all(status == UNAUTHORIZED for status in seen):
-            problems.append(f"{method} {path}: the login was refused")
+            problems.append(
+                f"{operation}: no {'logged-in ' if operation.needs_login else ''}request"
+            )
+        elif operation.needs_login and all(status == UNAUTHORIZED for status in seen):
+            problems.append(f"{operation}: the login was refused")
     return problems
 
 

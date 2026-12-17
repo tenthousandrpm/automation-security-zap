@@ -1,4 +1,4 @@
-"""The Alert gate's rules (ADR 0001), checked on made-up ZAP results."""
+"""The Alert gate's rules (ADR 0001), checked on made-up ZAP reports."""
 
 from typing import Any
 

@@ -55,6 +55,7 @@ services:
         sed "s/[$$]{PAUSE}/$$PAUSE/" /zap/plans/quick-scan.yaml > /tmp/plan.yaml
         exec zap.sh -cmd -silent -autorun /tmp/plan.yaml
     environment:
+      # The test users' password from framework/test_data.py.
       SCAN_PASSWORD: "${SCAN_PASSWORD:-correct-horse-battery}"
       PAUSE: "${PAUSE:-00:00:00}"
     volumes:

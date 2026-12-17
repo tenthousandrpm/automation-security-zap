@@ -1,1 +1,27 @@
-[]
+# The Known Alerts. README.md says how to judge a new Alert and add it here.
+- rule: 90022
+  name: Application Error Disclosure
+  reason: >-
+    The Backend answers a wrong password, an invalid or ended token and an unknown session with a
+    server error instead of a 401 or 404, because it doesn't handle the login library's errors. The
+    page only says "Server Error (500)" and reveals nothing, so this is an ordinary bug:
+    https://github.com/tenthousandrpm/automation-api-pytest/issues/59
+  alerts:
+    - { method: POST, endpoint: /auth/login/ }
+    - { method: POST, endpoint: /auth/refresh/ }
+    - { method: POST, endpoint: /auth/logout/all/ }
+    - { method: DELETE, endpoint: /auth/sessions/session_id/ }
+
+- rule: 10038
+  name: Content Security Policy (CSP) Header Not Set
+  reason: >-
+    These responses are empty or a fixed error page, labelled as HTML. They contain no scripts and
+    nothing a user wrote, so a policy would have nothing to protect.
+  alerts:
+    - { method: DELETE, endpoint: /api/articles/alice-article-2 }
+    - { method: DELETE, endpoint: /api/articles/bob-article-1/comments/7 }
+    - { method: DELETE, endpoint: /auth/sessions/session_id/ }
+    - { method: POST, endpoint: /auth/login/ }
+    - { method: POST, endpoint: /auth/logout/ }
+    - { method: POST, endpoint: /auth/logout/all/ }
+    - { method: POST, endpoint: /auth/refresh/ }
