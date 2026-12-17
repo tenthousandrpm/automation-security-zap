@@ -1,385 +1,2329 @@
 {
-  "@programName": "ZAP",
-  "@version": "2.17.0",
-  "@generated": "Thu, 17 Dec 2026 17:23:18",
-  "created": "2026-12-17T17:23:18.488533308Z",
-  "insights": [
-    {
-      "level": "Low",
-      "reason": "Warning",
-      "site": "",
-      "key": "insight.log.error",
-      "description": "ZAP errors logged - see the zap.log file for details",
-      "statistic": "1"
-    },
-    {
-      "level": "Info",
-      "reason": "Informational",
-      "site": "http://backend:8000",
-      "key": "insight.code.2xx",
-      "description": "Percentage of responses with status code 2xx",
-      "statistic": "71"
-    },
-    {
-      "level": "Info",
-      "reason": "Informational",
-      "site": "http://backend:8000",
-      "key": "insight.code.4xx",
-      "description": "Percentage of responses with status code 4xx",
-      "statistic": "17"
-    },
-    {
-      "level": "Info",
-      "reason": "Informational",
-      "site": "http://backend:8000",
-      "key": "insight.code.5xx",
-      "description": "Percentage of responses with status code 5xx",
-      "statistic": "10"
-    },
-    {
-      "level": "Info",
-      "reason": "Informational",
-      "site": "http://backend:8000",
-      "key": "insight.endpoint.ctype.application/json",
-      "description": "Percentage of endpoints with content type application/json",
-      "statistic": "79"
-    },
-    {
-      "level": "Info",
-      "reason": "Informational",
-      "site": "http://backend:8000",
-      "key": "insight.endpoint.ctype.text/html",
-      "description": "Percentage of endpoints with content type text/html",
-      "statistic": "20"
-    },
-    {
-      "level": "Info",
-      "reason": "Informational",
-      "site": "http://backend:8000",
-      "key": "insight.endpoint.method.DELETE",
-      "description": "Percentage of endpoints with method DELETE",
-      "statistic": "17"
-    },
-    {
-      "level": "Info",
-      "reason": "Informational",
-      "site": "http://backend:8000",
-      "key": "insight.endpoint.method.GET",
-      "description": "Percentage of endpoints with method GET",
-      "statistic": "31"
-    },
-    {
-      "level": "Info",
-      "reason": "Informational",
-      "site": "http://backend:8000",
-      "key": "insight.endpoint.method.POST",
-      "description": "Percentage of endpoints with method POST",
-      "statistic": "37"
-    },
-    {
-      "level": "Info",
-      "reason": "Informational",
-      "site": "http://backend:8000",
-      "key": "insight.endpoint.method.PUT",
-      "description": "Percentage of endpoints with method PUT",
-      "statistic": "13"
-    },
-    {
-      "level": "Info",
-      "reason": "Informational",
-      "site": "http://backend:8000",
-      "key": "insight.endpoint.total",
-      "description": "Count of total endpoints",
-      "statistic": "29"
-    },
-    {
-      "level": "Info",
-      "reason": "Informational",
-      "site": "http://backend:8000",
-      "key": "insight.response.slow",
-      "description": "Percentage of slow responses",
-      "statistic": "23"
-    }
-  ],
-  "site": [
-    {
-      "@name": "http://backend:8000",
-      "@host": "backend",
-      "@port": "8000",
-      "@ssl": "false",
-      "alerts": [
-        {
-          "pluginid": "10038",
-          "alertRef": "10038-1",
-          "alert": "Content Security Policy (CSP) Header Not Set",
-          "name": "Content Security Policy (CSP) Header Not Set",
-          "riskcode": "2",
-          "confidence": "3",
-          "riskdesc": "Medium (High)",
-          "desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
-          "instances": [
-            {
-              "id": "22",
-              "uri": "http://backend:8000/api/articles/alice-article-2",
-              "nodeName": "http://backend:8000/api/articles/alice-article-2",
-              "method": "DELETE",
-              "param": "",
-              "attack": "",
-              "evidence": "",
-              "otherinfo": ""
-            },
-            {
-              "id": "11",
-              "uri": "http://backend:8000/api/articles/bob-article-1/comments/7",
-              "nodeName": "http://backend:8000/api/articles/bob-article-1/comments/7",
-              "method": "DELETE",
-              "param": "",
-              "attack": "",
-              "evidence": "",
-              "otherinfo": ""
-            },
-            {
-              "id": "15",
-              "uri": "http://backend:8000/auth/sessions/session_id/",
-              "nodeName": "http://backend:8000/auth/sessions/session_id/",
-              "method": "DELETE",
-              "param": "",
-              "attack": "",
-              "evidence": "",
-              "otherinfo": ""
-            },
-            {
-              "id": "24",
-              "uri": "http://backend:8000/auth/login/",
-              "nodeName": "http://backend:8000/auth/login/ ()({username,password})",
-              "method": "POST",
-              "param": "",
-              "attack": "",
-              "evidence": "",
-              "otherinfo": ""
-            },
-            {
-              "id": "21",
-              "uri": "http://backend:8000/auth/logout/",
-              "nodeName": "http://backend:8000/auth/logout/",
-              "method": "POST",
-              "param": "",
-              "attack": "",
-              "evidence": "",
-              "otherinfo": ""
-            },
-            {
-              "id": "18",
-              "uri": "http://backend:8000/auth/logout/all/",
-              "nodeName": "http://backend:8000/auth/logout/all/",
-              "method": "POST",
-              "param": "",
-              "attack": "",
-              "evidence": "",
-              "otherinfo": ""
-            },
-            {
-              "id": "10",
-              "uri": "http://backend:8000/auth/refresh/",
-              "nodeName": "http://backend:8000/auth/refresh/ ()({refresh_token})",
-              "method": "POST",
-              "param": "",
-              "attack": "",
-              "evidence": "",
-              "otherinfo": ""
-            }
-          ],
-          "count": "7",
-          "systemic": false,
-          "solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.</p>",
-          "otherinfo": "",
-          "reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP</p><p>https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</p><p>https://www.w3.org/TR/CSP/</p><p>https://w3c.github.io/webappsec-csp/</p><p>https://web.dev/articles/csp</p><p>https://caniuse.com/#feat=contentsecuritypolicy</p><p>https://content-security-policy.com/</p>",
-          "cweid": "693",
-          "wascid": "15",
-          "sourceid": "46"
-        },
-        {
-          "pluginid": "90022",
-          "alertRef": "90022",
-          "alert": "Application Error Disclosure",
-          "name": "Application Error Disclosure",
-          "riskcode": "1",
-          "confidence": "2",
-          "riskdesc": "Low (Medium)",
-          "desc": "<p>This page contains an error/warning message that may disclose sensitive information like the location of the file that produced the unhandled exception. This information can be used to launch further attacks against the web application. The alert could be a false positive if the error message is found inside a documentation page.</p>",
-          "instances": [
-            {
-              "id": "12",
-              "uri": "http://backend:8000/auth/sessions/session_id/",
-              "nodeName": "http://backend:8000/auth/sessions/session_id/",
-              "method": "DELETE",
-              "param": "",
-              "attack": "",
-              "evidence": "HTTP/1.1 500 Internal Server Error",
-              "otherinfo": ""
-            },
-            {
-              "id": "19",
-              "uri": "http://backend:8000/auth/login/",
-              "nodeName": "http://backend:8000/auth/login/ ()({username,password})",
-              "method": "POST",
-              "param": "",
-              "attack": "",
-              "evidence": "HTTP/1.1 500 Internal Server Error",
-              "otherinfo": ""
-            },
-            {
-              "id": "13",
-              "uri": "http://backend:8000/auth/logout/all/",
-              "nodeName": "http://backend:8000/auth/logout/all/",
-              "method": "POST",
-              "param": "",
-              "attack": "",
-              "evidence": "HTTP/1.1 500 Internal Server Error",
-              "otherinfo": ""
-            },
-            {
-              "id": "9",
-              "uri": "http://backend:8000/auth/refresh/",
-              "nodeName": "http://backend:8000/auth/refresh/ ()({refresh_token})",
-              "method": "POST",
-              "param": "",
-              "attack": "",
-              "evidence": "HTTP/1.1 500 Internal Server Error",
-              "otherinfo": ""
-            }
-          ],
-          "count": "4",
-          "systemic": false,
-          "solution": "<p>Review the source code of this page. Implement custom error pages. Consider implementing a mechanism to provide a unique error reference/identifier to the client (browser) while logging the details on the server side and not exposing them to the user.</p>",
-          "otherinfo": "",
-          "reference": "",
-          "cweid": "550",
-          "wascid": "13",
-          "sourceid": "36"
-        },
-        {
-          "pluginid": "10111",
-          "alertRef": "10111",
-          "alert": "Authentication Request Identified",
-          "name": "Authentication Request Identified",
-          "riskcode": "0",
-          "confidence": "1",
-          "riskdesc": "Informational (Low)",
-          "desc": "<p>The given request has been identified as an authentication request. The 'Other Info' field contains a set of key=value lines which identify any relevant fields. If the request is in a context which has an Authentication Method set to \"Auto-Detect\" then this rule will change the authentication to match the request identified.</p>",
-          "instances": [
-            {
-              "id": "2",
-              "uri": "http://backend:8000/api/users",
-              "nodeName": "http://backend:8000/api/users ()({user:{email,password,username}})",
-              "method": "POST",
-              "param": "user.email",
-              "attack": "",
-              "evidence": "user.password",
-              "otherinfo": "userParam=user.email\nuserValue=zaproxy@example.com\npasswordParam=user.password"
-            },
-            {
-              "id": "14",
-              "uri": "http://backend:8000/api/users",
-              "nodeName": "http://backend:8000/api/users ()({user:{username,email,password}})",
-              "method": "POST",
-              "param": "user.email",
-              "attack": "",
-              "evidence": "user.password",
-              "otherinfo": "userParam=user.email\nuserValue=carol@example.com\npasswordParam=user.password"
-            },
-            {
-              "id": "0",
-              "uri": "http://backend:8000/api/users/login",
-              "nodeName": "http://backend:8000/api/users/login ()({user:{email,password}})",
-              "method": "POST",
-              "param": "user.email",
-              "attack": "",
-              "evidence": "user.password",
-              "otherinfo": "userParam=user.email\nuserValue=alice@example.com\npasswordParam=user.password"
-            },
-            {
-              "id": "17",
-              "uri": "http://backend:8000/auth/login/",
-              "nodeName": "http://backend:8000/auth/login/ ()({username,password})",
-              "method": "POST",
-              "param": "username",
-              "attack": "",
-              "evidence": "password",
-              "otherinfo": "userParam=username\nuserValue=bob\npasswordParam=password"
-            }
-          ],
-          "count": "4",
-          "systemic": false,
-          "solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
-          "otherinfo": "<p>userParam=user.email</p><p>userValue=zaproxy@example.com</p><p>passwordParam=user.password</p>",
-          "reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/auth-req-id/</p>",
-          "cweid": "-1",
-          "wascid": "-1",
-          "sourceid": "5"
-        },
-        {
-          "pluginid": "10112",
-          "alertRef": "10112",
-          "alert": "Session Management Response Identified",
-          "name": "Session Management Response Identified",
-          "riskcode": "0",
-          "confidence": "2",
-          "riskdesc": "Informational (Medium)",
-          "desc": "<p>The given response has been identified as containing a session management token. The 'Other Info' field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to \"Auto-Detect\" then this rule will change the session management to use the tokens identified.</p>",
-          "instances": [
-            {
-              "id": "3",
-              "uri": "http://backend:8000/api/user",
-              "nodeName": "http://backend:8000/api/user",
-              "method": "GET",
-              "param": "user.token",
-              "attack": "",
-              "evidence": "user.token",
-              "otherinfo": "json:user.token"
-            },
-            {
-              "id": "16",
-              "uri": "http://backend:8000/api/users",
-              "nodeName": "http://backend:8000/api/users ()({user:{username,email,password}})",
-              "method": "POST",
-              "param": "user.token",
-              "attack": "",
-              "evidence": "user.token",
-              "otherinfo": "json:user.token"
-            },
-            {
-              "id": "1",
-              "uri": "http://backend:8000/api/users/login",
-              "nodeName": "http://backend:8000/api/users/login ()({user:{email,password}})",
-              "method": "POST",
-              "param": "user.token",
-              "attack": "",
-              "evidence": "user.token",
-              "otherinfo": "json:user.token"
-            },
-            {
-              "id": "20",
-              "uri": "http://backend:8000/api/user",
-              "nodeName": "http://backend:8000/api/user ()({user:{bio}})",
-              "method": "PUT",
-              "param": "user.token",
-              "attack": "",
-              "evidence": "user.token",
-              "otherinfo": "json:user.token"
-            }
-          ],
-          "count": "4",
-          "systemic": false,
-          "solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
-          "otherinfo": "<p>json:user.token</p>",
-          "reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/</p>",
-          "cweid": "-1",
-          "wascid": "-1",
-          "sourceid": "10"
-        }
-      ]
-    }
-  ],
-  "sequences": []
+	"@programName": "ZAP",
+	"@version": "2.17.0",
+	"@generated": "Thu, 17 Dec 2026 20:06:08",
+	"created": "2026-12-17T20:06:08.297236834Z",
+	"insights":[
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.error",
+			"description": "ZAP errors logged - see the zap.log file for details",
+			"statistic": "2"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "",
+			"key": "insight.network.failure",
+			"description": "Percentage of network failures",
+			"statistic": "32"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://backend.localhost:8003",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "94"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://backend.localhost:8003",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "3"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://backend.localhost:8003",
+			"key": "insight.code.5xx",
+			"description": "Percentage of responses with status code 5xx",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://backend.localhost:8003",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "82"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://backend.localhost:8003",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "17"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://backend.localhost:8003",
+			"key": "insight.endpoint.method.DELETE",
+			"description": "Percentage of endpoints with method DELETE",
+			"statistic": "14"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://backend.localhost:8003",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "38"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://backend.localhost:8003",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "32"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://backend.localhost:8003",
+			"key": "insight.endpoint.method.PUT",
+			"description": "Percentage of endpoints with method PUT",
+			"statistic": "14"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://backend.localhost:8003",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "34"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://backend.localhost:8003",
+			"key": "insight.response.slow",
+			"description": "Percentage of slow responses",
+			"statistic": "7"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://frontend",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "100"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://frontend",
+			"key": "insight.endpoint.ctype.application/javascript",
+			"description": "Percentage of endpoints with content type application/javascript",
+			"statistic": "51"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://frontend",
+			"key": "insight.endpoint.ctype.image/x-icon",
+			"description": "Percentage of endpoints with content type image/x-icon",
+			"statistic": "2"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://frontend",
+			"key": "insight.endpoint.ctype.text/css",
+			"description": "Percentage of endpoints with content type text/css",
+			"statistic": "12"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://frontend",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "34"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://frontend",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "100"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://frontend",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "41"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "http://frontend",
+			"@host": "frontend",
+			"@port": "80",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "10003",
+					"alertRef": "10003",
+					"alert": "Vulnerable JS Library",
+					"name": "Vulnerable JS Library",
+					"riskcode": "3",
+					"confidence": "2",
+					"riskdesc": "High (Medium)",
+					"desc": "<p>The identified library appears to be vulnerable.</p>",
+					"instances":[ 
+						{
+							"id": "65",
+							"uri": "http://frontend/main.25f5b96f427dd8b7bbbe.js",
+							"nodeName": "http:\/\/frontend\/main.25f5b96f427dd8b7bbbe.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "return\"[Axios v1.8.1] Transitional",
+							"otherinfo": "The identified library axios, version 1.8.1 is vulnerable.\nCVE-2025-62718\nCVE-2026-101902\nCVE-2025-27152\nCVE-2026-101904\nCVE-2025-58754\nCVE-2026-42041\nCVE-2026-42040\nCVE-2026-101908\nCVE-2026-67317\nCVE-2026-42039\nCVE-2026-67319\nCVE-2026-42034\nCVE-2026-40175\nCVE-2026-42033\nCVE-2026-67312\nCVE-2026-42038\nCVE-2026-44495\nCVE-2026-42037\nCVE-2026-44496\nCVE-2026-67313\nCVE-2026-42036\nCVE-2026-67316\nCVE-2026-42035\nCVE-2026-44494\nCVE-2026-44490\nCVE-2026-25639\nCVE-2026-44488\nCVE-2026-42044\nCVE-2026-42264\nCVE-2026-42043\nCVE-2026-42042\nCVE-2026-44486\nCVE-2026-44487\nhttps://github.com/axios/axios/security/advisories/GHSA-42h9-826w-cgv3\nhttps://github.com/axios/axios/security/advisories/GHSA-hfxv-24rg-xrqf\nhttps://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a\nhttps://github.com/axios/axios/issues/6463\nhttps://github.com/axios/axios/security/advisories/GHSA-vf2m-468p-8v99\nhttps://github.com/axios/axios/security/advisories/GHSA-xhjh-pmcv-23jw\nhttps://github.com/axios/axios/security/advisories/GHSA-p92q-9vqr-4j8v\nhttps://github.com/axios/axios/commit/28c721588c7a77e7503d0a434e016f852c597b57\nhttps://github.com/axios/axios/pull/10661\nhttps://github.com/axios/axios/pull/10660\nhttps://github.com/axios/axios/commit/fb3befb6daac6cad26b2e54094d0f2d9e47f24df\nhttps://github.com/axios/axios/releases/tag/v1.12.0\nhttps://github.com/axios/axios/security/advisories/GHSA-pmwg-cvhr-8vh7\nhttps://github.com/axios/axios/pull/7369\nhttps://github.com/axios/axios/security/advisories/GHSA-43fc-jf86-j433\nhttps://github.com/axios/axios/releases/tag/v1.16.0\nhttps://github.com/axios/axios/releases/tag/v1.8.2\nhttps://github.com/axios/axios/security/advisories/GHSA-9fr6-4gfg-395g\nhttps://github.com/axios/axios/security/advisories/GHSA-35jp-ww65-95wh\nhttps://github.com/axios/axios/security/advisories/GHSA-3p68-rc4w-qgx5\nhttps://github.com/axios/axios/security/advisories/GHSA-62hf-57xw-28j9\nhttps://github.com/axios/axios/security/advisories/GHSA-m7pr-hjqh-92cm\nhttps://github.com/axios/axios/security/advisories/GHSA-q8qp-cvcw-x6jj\nhttps://github.com/axios/axios/security/advisories/GHSA-pmv8-rq9r-6j72\nhttps://github.com/axios/axios/security/advisories/GHSA-777c-7fjr-54vf\nhttps://github.com/axios/axios/commit/945435fc51467303768202250debb8d4ae892593\nhttps://github.com/axios/axios/security/advisories/GHSA-3w6x-2g7m-8v23\nhttps://github.com/axios/axios/releases/tag/v1.13.5\nhttps://github.com/axios/axios/security/advisories/GHSA-3g43-6gmg-66jw\nhttps://github.com/axios/axios/security/advisories/GHSA-6chq-wfr3-2hj9\nhttps://github.com/axios/axios/releases/tag/v0.32.0\nhttps://github.com/axios/axios/pull/11141\nhttps://github.com/axios/axios/releases/tag/v0.34.0\nhttps://github.com/axios/axios/releases/tag/v0.30.3\nhttps://github.com/axios/axios/commit/fb8eec214ce7744b5ca787f2c3b8339b2f54b00f\nhttps://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2\nhttps://github.com/axios/axios/security/advisories/GHSA-fvcv-3m26-pcqx\nhttps://github.com/axios/axios/releases/tag/v1.20.0\nhttps://github.com/axios/axios/security/advisories/GHSA-j5f8-grm9-p9fc\nhttps://datatracker.ietf.org/doc/html/rfc3986#section-3.2.2\nhttps://github.com/axios/axios/security/advisories/GHSA-445q-vr5w-6q77\nhttps://github.com/axios/axios/commit/d7ff1409c68168d3057fc3891f911b2b92616f9e\nhttps://github.com/advisories/GHSA-jr5f-v2jv-69x6\nhttps://github.com/axios/axios/pull/7388\nhttps://github.com/axios/axios/releases/tag/v1.15.0\nhttps://github.com/axios/axios/security/advisories/GHSA-898c-q2cr-xwhg\nhttps://github.com/axios/axios/security/advisories/GHSA-mmx7-hfxf-jppx\nhttps://github.com/axios/axios/security/advisories/GHSA-4hjh-wcwx-xvwj\nhttps://github.com/axios/axios/security/advisories/GHSA-vh66-26gq-q6x8\nhttps://datatracker.ietf.org/doc/html/rfc1034#section-3.1\nhttps://github.com/axios/axios/pull/10795\nhttps://github.com/axios/axios/pull/10796\nhttps://github.com/axios/axios/releases/tag/v1.18.0\nhttps://github.com/axios/axios/pull/10794\nhttps://github.com/axios/axios/pull/11000\nhttps://github.com/axios/axios/pull/11001\nhttps://github.com/axios/axios/commit/afca61a070728e717203c2bc21e7b589b59b858b\nhttps://github.com/axios/axios/releases/tag/v0.33.0\nhttps://github.com/axios/axios\nhttps://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d\nhttps://github.com/axios/axios/security/advisories/GHSA-j8rh-479h-cp32\nhttps://github.com/axios/axios/security/advisories/GHSA-5c9x-8gcm-mpgx\nhttps://github.com/axios/axios/security/advisories/GHSA-pf86-5x62-jrwf\nhttps://github.com/axios/axios/security/advisories/GHSA-w9j2-pvgh-6h63\nhttps://github.com/axios/axios/security/advisories/GHSA-7q8q-rj6j-mhjq\nhttps://github.com/axios/axios/security/advisories/GHSA-jr5f-v2jv-69x6\nhttps://github.com/axios/axios/commit/363185461b90b1b78845dc8a99a1f103d9b122a1\nhttps://github.com/axios/axios/security/advisories/GHSA-jqh4-m9w3-8hp9\nhttps://nvd.nist.gov/vuln/detail/CVE-2025-27152\nhttps://github.com/axios/axios/pull/7011\nhttps://github.com/axios/axios/security/advisories/GHSA-xx6v-rp6x-q39c\n"
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Upgrade to the latest version of the affected library.</p>",
+					"otherinfo": "<p>The identified library axios, version 1.8.1 is vulnerable.</p><p>CVE-2025-62718</p><p>CVE-2026-101902</p><p>CVE-2025-27152</p><p>CVE-2026-101904</p><p>CVE-2025-58754</p><p>CVE-2026-42041</p><p>CVE-2026-42040</p><p>CVE-2026-101908</p><p>CVE-2026-67317</p><p>CVE-2026-42039</p><p>CVE-2026-67319</p><p>CVE-2026-42034</p><p>CVE-2026-40175</p><p>CVE-2026-42033</p><p>CVE-2026-67312</p><p>CVE-2026-42038</p><p>CVE-2026-44495</p><p>CVE-2026-42037</p><p>CVE-2026-44496</p><p>CVE-2026-67313</p><p>CVE-2026-42036</p><p>CVE-2026-67316</p><p>CVE-2026-42035</p><p>CVE-2026-44494</p><p>CVE-2026-44490</p><p>CVE-2026-25639</p><p>CVE-2026-44488</p><p>CVE-2026-42044</p><p>CVE-2026-42264</p><p>CVE-2026-42043</p><p>CVE-2026-42042</p><p>CVE-2026-44486</p><p>CVE-2026-44487</p><p>https://github.com/axios/axios/security/advisories/GHSA-42h9-826w-cgv3</p><p>https://github.com/axios/axios/security/advisories/GHSA-hfxv-24rg-xrqf</p><p>https://github.com/axios/axios/commit/d19040bda7a8be2f82c3c6e1a5bc03917daee39a</p><p>https://github.com/axios/axios/issues/6463</p><p>https://github.com/axios/axios/security/advisories/GHSA-vf2m-468p-8v99</p><p>https://github.com/axios/axios/security/advisories/GHSA-xhjh-pmcv-23jw</p><p>https://github.com/axios/axios/security/advisories/GHSA-p92q-9vqr-4j8v</p><p>https://github.com/axios/axios/commit/28c721588c7a77e7503d0a434e016f852c597b57</p><p>https://github.com/axios/axios/pull/10661</p><p>https://github.com/axios/axios/pull/10660</p><p>https://github.com/axios/axios/commit/fb3befb6daac6cad26b2e54094d0f2d9e47f24df</p><p>https://github.com/axios/axios/releases/tag/v1.12.0</p><p>https://github.com/axios/axios/security/advisories/GHSA-pmwg-cvhr-8vh7</p><p>https://github.com/axios/axios/pull/7369</p><p>https://github.com/axios/axios/security/advisories/GHSA-43fc-jf86-j433</p><p>https://github.com/axios/axios/releases/tag/v1.16.0</p><p>https://github.com/axios/axios/releases/tag/v1.8.2</p><p>https://github.com/axios/axios/security/advisories/GHSA-9fr6-4gfg-395g</p><p>https://github.com/axios/axios/security/advisories/GHSA-35jp-ww65-95wh</p><p>https://github.com/axios/axios/security/advisories/GHSA-3p68-rc4w-qgx5</p><p>https://github.com/axios/axios/security/advisories/GHSA-62hf-57xw-28j9</p><p>https://github.com/axios/axios/security/advisories/GHSA-m7pr-hjqh-92cm</p><p>https://github.com/axios/axios/security/advisories/GHSA-q8qp-cvcw-x6jj</p><p>https://github.com/axios/axios/security/advisories/GHSA-pmv8-rq9r-6j72</p><p>https://github.com/axios/axios/security/advisories/GHSA-777c-7fjr-54vf</p><p>https://github.com/axios/axios/commit/945435fc51467303768202250debb8d4ae892593</p><p>https://github.com/axios/axios/security/advisories/GHSA-3w6x-2g7m-8v23</p><p>https://github.com/axios/axios/releases/tag/v1.13.5</p><p>https://github.com/axios/axios/security/advisories/GHSA-3g43-6gmg-66jw</p><p>https://github.com/axios/axios/security/advisories/GHSA-6chq-wfr3-2hj9</p><p>https://github.com/axios/axios/releases/tag/v0.32.0</p><p>https://github.com/axios/axios/pull/11141</p><p>https://github.com/axios/axios/releases/tag/v0.34.0</p><p>https://github.com/axios/axios/releases/tag/v0.30.3</p><p>https://github.com/axios/axios/commit/fb8eec214ce7744b5ca787f2c3b8339b2f54b00f</p><p>https://github.com/axios/axios/commit/32fc489632377d214db55bfa4e2c48486a7d7ce2</p><p>https://github.com/axios/axios/security/advisories/GHSA-fvcv-3m26-pcqx</p><p>https://github.com/axios/axios/releases/tag/v1.20.0</p><p>https://github.com/axios/axios/security/advisories/GHSA-j5f8-grm9-p9fc</p><p>https://datatracker.ietf.org/doc/html/rfc3986#section-3.2.2</p><p>https://github.com/axios/axios/security/advisories/GHSA-445q-vr5w-6q77</p><p>https://github.com/axios/axios/commit/d7ff1409c68168d3057fc3891f911b2b92616f9e</p><p>https://github.com/advisories/GHSA-jr5f-v2jv-69x6</p><p>https://github.com/axios/axios/pull/7388</p><p>https://github.com/axios/axios/releases/tag/v1.15.0</p><p>https://github.com/axios/axios/security/advisories/GHSA-898c-q2cr-xwhg</p><p>https://github.com/axios/axios/security/advisories/GHSA-mmx7-hfxf-jppx</p><p>https://github.com/axios/axios/security/advisories/GHSA-4hjh-wcwx-xvwj</p><p>https://github.com/axios/axios/security/advisories/GHSA-vh66-26gq-q6x8</p><p>https://datatracker.ietf.org/doc/html/rfc1034#section-3.1</p><p>https://github.com/axios/axios/pull/10795</p><p>https://github.com/axios/axios/pull/10796</p><p>https://github.com/axios/axios/releases/tag/v1.18.0</p><p>https://github.com/axios/axios/pull/10794</p><p>https://github.com/axios/axios/pull/11000</p><p>https://github.com/axios/axios/pull/11001</p><p>https://github.com/axios/axios/commit/afca61a070728e717203c2bc21e7b589b59b858b</p><p>https://github.com/axios/axios/releases/tag/v0.33.0</p><p>https://github.com/axios/axios</p><p>https://github.com/axios/axios/commit/1417285c69344bbcc6420a021f67dee0c6fedb2d</p><p>https://github.com/axios/axios/security/advisories/GHSA-j8rh-479h-cp32</p><p>https://github.com/axios/axios/security/advisories/GHSA-5c9x-8gcm-mpgx</p><p>https://github.com/axios/axios/security/advisories/GHSA-pf86-5x62-jrwf</p><p>https://github.com/axios/axios/security/advisories/GHSA-w9j2-pvgh-6h63</p><p>https://github.com/axios/axios/security/advisories/GHSA-7q8q-rj6j-mhjq</p><p>https://github.com/axios/axios/security/advisories/GHSA-jr5f-v2jv-69x6</p><p>https://github.com/axios/axios/commit/363185461b90b1b78845dc8a99a1f103d9b122a1</p><p>https://github.com/axios/axios/security/advisories/GHSA-jqh4-m9w3-8hp9</p><p>https://nvd.nist.gov/vuln/detail/CVE-2025-27152</p><p>https://github.com/axios/axios/pull/7011</p><p>https://github.com/axios/axios/security/advisories/GHSA-xx6v-rp6x-q39c</p><p></p>",
+					"reference": "<p>https://owasp.org/Top10/2021/A06_2021-Vulnerable_and_Outdated_Components/</p>",
+					"cweid": "1395",
+					"wascid": "-1",
+					"sourceid": "51"
+				},
+				{
+					"pluginid": "10038",
+					"alertRef": "10038-1",
+					"alert": "Content Security Policy (CSP) Header Not Set",
+					"name": "Content Security Policy (CSP) Header Not Set",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
+					"instances":[ 
+						{
+							"id": "30",
+							"uri": "http://frontend/",
+							"nodeName": "http:\/\/frontend\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "47",
+							"uri": "http://frontend/?page=1&source=global",
+							"nodeName": "http:\/\/frontend\/ (page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "401",
+							"uri": "http://frontend/?source=global&page=1&tag=testing",
+							"nodeName": "http:\/\/frontend\/ (page,source,tag)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "545",
+							"uri": "http://frontend/article/alice-article-1/",
+							"nodeName": "http:\/\/frontend\/article\/alice-article-1\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "557",
+							"uri": "http://frontend/article/alice-article-3/",
+							"nodeName": "http:\/\/frontend\/article\/alice-article-3\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "534",
+							"uri": "http://frontend/article/bob-article-1/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-1\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "383",
+							"uri": "http://frontend/article/bob-article-2/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-2\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "341",
+							"uri": "http://frontend/article/bob-article-3/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-3\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "348",
+							"uri": "http://frontend/article/john-doe/",
+							"nodeName": "http:\/\/frontend\/article\/john-doe\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "278",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&author=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (author,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "451",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&favorited=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (favorited,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "530",
+							"uri": "http://frontend/profile/bob/",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "321",
+							"uri": "http://frontend/profile/bob/?page=1&source=global&author=bob",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/ (author,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "472",
+							"uri": "http://frontend/profile/bob/?page=1&source=global&favorited=bob",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/ (favorited,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "14",
+					"systemic": false,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP</p><p>https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</p><p>https://www.w3.org/TR/CSP/</p><p>https://w3c.github.io/webappsec-csp/</p><p>https://web.dev/articles/csp</p><p>https://caniuse.com/#feat=contentsecuritypolicy</p><p>https://content-security-policy.com/</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "49"
+				},
+				{
+					"pluginid": "10020",
+					"alertRef": "10020-1",
+					"alert": "Missing Anti-clickjacking Header",
+					"name": "Missing Anti-clickjacking Header",
+					"riskcode": "2",
+					"confidence": "2",
+					"riskdesc": "Medium (Medium)",
+					"desc": "<p>The response does not protect against 'ClickJacking' attacks. It should include either Content-Security-Policy with 'frame-ancestors' directive or X-Frame-Options.</p>",
+					"instances":[ 
+						{
+							"id": "29",
+							"uri": "http://frontend/",
+							"nodeName": "http:\/\/frontend\/",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "46",
+							"uri": "http://frontend/?page=1&source=global",
+							"nodeName": "http:\/\/frontend\/ (page,source)",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "389",
+							"uri": "http://frontend/?source=global&page=1&tag=testing",
+							"nodeName": "http:\/\/frontend\/ (page,source,tag)",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "542",
+							"uri": "http://frontend/article/alice-article-1/",
+							"nodeName": "http:\/\/frontend\/article\/alice-article-1\/",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "550",
+							"uri": "http://frontend/article/alice-article-3/",
+							"nodeName": "http:\/\/frontend\/article\/alice-article-3\/",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "528",
+							"uri": "http://frontend/article/bob-article-1/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-1\/",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "381",
+							"uri": "http://frontend/article/bob-article-2/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-2\/",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "335",
+							"uri": "http://frontend/article/bob-article-3/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-3\/",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "336",
+							"uri": "http://frontend/article/john-doe/",
+							"nodeName": "http:\/\/frontend\/article\/john-doe\/",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "274",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&author=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (author,page,source)",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "448",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&favorited=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (favorited,page,source)",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "526",
+							"uri": "http://frontend/profile/bob/",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "312",
+							"uri": "http://frontend/profile/bob/?page=1&source=global&author=bob",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/ (author,page,source)",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "466",
+							"uri": "http://frontend/profile/bob/?page=1&source=global&favorited=bob",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/ (favorited,page,source)",
+							"method": "GET",
+							"param": "x-frame-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "14",
+					"systemic": false,
+					"solution": "<p>Modern Web browsers support the Content-Security-Policy and X-Frame-Options HTTP headers. Ensure one of them is set on all web pages returned by your site/app.</p><p>If you expect the page to be framed only by pages on your server (e.g. it's part of a FRAMESET) then you'll want to use SAMEORIGIN, otherwise if you never expect the page to be framed, you should use DENY. Alternatively consider implementing Content Security Policy's \"frame-ancestors\" directive.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options</p>",
+					"cweid": "1021",
+					"wascid": "15",
+					"sourceid": "49"
+				},
+				{
+					"pluginid": "90003",
+					"alertRef": "90003",
+					"alert": "Sub Resource Integrity Attribute Missing",
+					"name": "Sub Resource Integrity Attribute Missing",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>The integrity attribute is missing on a script or link tag served by an external server. The integrity tag prevents an attacker who have gained access to this server from injecting a malicious content.</p>",
+					"instances":[ 
+						{
+							"id": "33",
+							"uri": "http://frontend/",
+							"nodeName": "http:\/\/frontend\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "50",
+							"uri": "http://frontend/?page=1&source=global",
+							"nodeName": "http:\/\/frontend\/ (page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "417",
+							"uri": "http://frontend/?source=global&page=1&tag=testing",
+							"nodeName": "http:\/\/frontend\/ (page,source,tag)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "548",
+							"uri": "http://frontend/article/alice-article-1/",
+							"nodeName": "http:\/\/frontend\/article\/alice-article-1\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "564",
+							"uri": "http://frontend/article/alice-article-3/",
+							"nodeName": "http:\/\/frontend\/article\/alice-article-3\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "540",
+							"uri": "http://frontend/article/bob-article-1/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-1\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "398",
+							"uri": "http://frontend/article/bob-article-2/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-2\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "358",
+							"uri": "http://frontend/article/bob-article-3/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-3\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "367",
+							"uri": "http://frontend/article/john-doe/",
+							"nodeName": "http:\/\/frontend\/article\/john-doe\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "296",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&author=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (author,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "457",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&favorited=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (favorited,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "536",
+							"uri": "http://frontend/profile/bob/",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "327",
+							"uri": "http://frontend/profile/bob/?page=1&source=global&author=bob",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/ (author,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						},
+						{
+							"id": "483",
+							"uri": "http://frontend/profile/bob/?page=1&source=global&favorited=bob",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/ (favorited,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:wght@700&family=Source+Serif+Pro:wght@400;700&family=Merriweather+Sans:wght@400;700&family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&display=swap\" rel=\"stylesheet\"/>",
+							"otherinfo": ""
+						}
+					],
+					"count": "14",
+					"systemic": false,
+					"solution": "<p>Provide a valid integrity attribute to the tag.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity</p>",
+					"cweid": "345",
+					"wascid": "15",
+					"sourceid": "49"
+				},
+				{
+					"pluginid": "120001",
+					"alertRef": "120001-1",
+					"alert": "Information Disclosure - Sensitive Information in Browser localStorage",
+					"name": "Information Disclosure - Sensitive Information in Browser localStorage",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>Sensitive Information appears to have been stored in browser localStorage. This can violate PCI and most organizational compliance policies.</p><p>For more details see the Client tabs - this information was set directly in the browser and will therefore not necessarily appear in this form in any HTTP(S) messages.</p>",
+					"instances":[ 
+						{
+							"id": "640",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&author=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (author,page,source)",
+							"method": "GET",
+							"param": "persist:root",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "The following data (key=value) was set which matches the pattern for email addresses: persist:root={\"session\":\"{\\\"email\\\":\\\"alice@example.com\\\",\\\"token\\\":\\\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk3NTM4MjY0LCJ1c2VyX2lkIjoxLCJzZXNzaW9uX2lkIjoiTTAwLTQ1LV9PZGJhZW5nQV8wUDhfWU92QS0wVE1LbHVZT0UxWmJLTTJ6WSJ9.TdJ5NyCwFg6VbmURFyCBAVrxvSXlwpY774prK6hS-wQ\\\",\\\"username\\\":\\\"alice\\\",\\\"image\\\":\\\"\\\",\\\"bio\\\":\\\"Changed by the crawl\\\"}\",\"_persist\":\"{\\\"version\\\":-1,\\\"rehydrated\\\":true}\"}\nNote that alerts will only be raised once for each URL + key."
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Do not store sensitive information in browser storage. </p>",
+					"otherinfo": "<p>The following data (key=value) was set which matches the pattern for email addresses: persist:root={\"session\":\"{\\\"email\\\":\\\"alice@example.com\\\",\\\"token\\\":\\\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk3NTM4MjY0LCJ1c2VyX2lkIjoxLCJzZXNzaW9uX2lkIjoiTTAwLTQ1LV9PZGJhZW5nQV8wUDhfWU92QS0wVE1LbHVZT0UxWmJLTTJ6WSJ9.TdJ5NyCwFg6VbmURFyCBAVrxvSXlwpY774prK6hS-wQ\\\",\\\"username\\\":\\\"alice\\\",\\\"image\\\":\\\"\\\",\\\"bio\\\":\\\"Changed by the crawl\\\"}\",\"_persist\":\"{\\\"version\\\":-1,\\\"rehydrated\\\":true}\"}</p><p>Note that alerts will only be raised once for each URL + key.</p>",
+					"reference": "",
+					"cweid": "359",
+					"wascid": "13",
+					"sourceid": "201"
+				},
+				{
+					"pluginid": "10036",
+					"alertRef": "10036-2",
+					"alert": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+					"name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+					"riskcode": "1",
+					"confidence": "3",
+					"riskdesc": "Low (High)",
+					"desc": "<p>The web/application server is leaking version information via the \"Server\" HTTP response header. Access to such information may facilitate attackers identifying other vulnerabilities your web/application server is subject to.</p>",
+					"instances":[ 
+						{
+							"id": "32",
+							"uri": "http://frontend/",
+							"nodeName": "http:\/\/frontend\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "49",
+							"uri": "http://frontend/?page=1&source=global",
+							"nodeName": "http:\/\/frontend\/ (page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "415",
+							"uri": "http://frontend/?source=global&page=1&tag=testing",
+							"nodeName": "http:\/\/frontend\/ (page,source,tag)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "67",
+							"uri": "http://frontend/101.d83311dcc90ea093204a.js",
+							"nodeName": "http:\/\/frontend\/101.d83311dcc90ea093204a.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "226",
+							"uri": "http://frontend/113.6270e7b8feab706b3df9.js",
+							"nodeName": "http:\/\/frontend\/113.6270e7b8feab706b3df9.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "233",
+							"uri": "http://frontend/249.65a94eed4c9fcb6227d9.js",
+							"nodeName": "http:\/\/frontend\/249.65a94eed4c9fcb6227d9.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "193",
+							"uri": "http://frontend/250.3a91efdf3d3c7ecd1f11.js",
+							"nodeName": "http:\/\/frontend\/250.3a91efdf3d3c7ecd1f11.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "44",
+							"uri": "http://frontend/381.cc165a4d2e91d5911a81.js",
+							"nodeName": "http:\/\/frontend\/381.cc165a4d2e91d5911a81.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "75",
+							"uri": "http://frontend/431.9a0faa7e162b89ed0feb.js",
+							"nodeName": "http:\/\/frontend\/431.9a0faa7e162b89ed0feb.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "158",
+							"uri": "http://frontend/439.6dc25ebae9b4e82c0f36.js",
+							"nodeName": "http:\/\/frontend\/439.6dc25ebae9b4e82c0f36.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "95",
+							"uri": "http://frontend/451.b60d881476eef43cf4e4.js",
+							"nodeName": "http:\/\/frontend\/451.b60d881476eef43cf4e4.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "168",
+							"uri": "http://frontend/501.50f58a11d911185dc179.js",
+							"nodeName": "http:\/\/frontend\/501.50f58a11d911185dc179.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "91",
+							"uri": "http://frontend/529.019946844e8fe6e960be.js",
+							"nodeName": "http:\/\/frontend\/529.019946844e8fe6e960be.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "153",
+							"uri": "http://frontend/578.a2e6db86fc758d7c3373.js",
+							"nodeName": "http:\/\/frontend\/578.a2e6db86fc758d7c3373.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "190",
+							"uri": "http://frontend/605.35718b09c68084a67fab.js",
+							"nodeName": "http:\/\/frontend\/605.35718b09c68084a67fab.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "175",
+							"uri": "http://frontend/621.b6d24668a99e7f04c0c7.js",
+							"nodeName": "http:\/\/frontend\/621.b6d24668a99e7f04c0c7.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "81",
+							"uri": "http://frontend/732.582144b50ff28243eb1a.js",
+							"nodeName": "http:\/\/frontend\/732.582144b50ff28243eb1a.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "183",
+							"uri": "http://frontend/76.272fcb157fe85a0c0bc0.js",
+							"nodeName": "http:\/\/frontend\/76.272fcb157fe85a0c0bc0.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "185",
+							"uri": "http://frontend/803.e93c7db799bef3e8e4b1.js",
+							"nodeName": "http:\/\/frontend\/803.e93c7db799bef3e8e4b1.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "41",
+							"uri": "http://frontend/874.ca787804982e597352f5.js",
+							"nodeName": "http:\/\/frontend\/874.ca787804982e597352f5.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "79",
+							"uri": "http://frontend/949.fb95f477cb4f789c0b2c.js",
+							"nodeName": "http:\/\/frontend\/949.fb95f477cb4f789c0b2c.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "86",
+							"uri": "http://frontend/969.e8950c2081e224bebe39.js",
+							"nodeName": "http:\/\/frontend\/969.e8950c2081e224bebe39.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "243",
+							"uri": "http://frontend/977.6dc88ea5e7108f8f618b.js",
+							"nodeName": "http:\/\/frontend\/977.6dc88ea5e7108f8f618b.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "547",
+							"uri": "http://frontend/article/alice-article-1/",
+							"nodeName": "http:\/\/frontend\/article\/alice-article-1\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "563",
+							"uri": "http://frontend/article/alice-article-3/",
+							"nodeName": "http:\/\/frontend\/article\/alice-article-3\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "539",
+							"uri": "http://frontend/article/bob-article-1/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-1\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "391",
+							"uri": "http://frontend/article/bob-article-2/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-2\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "351",
+							"uri": "http://frontend/article/bob-article-3/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-3\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "363",
+							"uri": "http://frontend/article/john-doe/",
+							"nodeName": "http:\/\/frontend\/article\/john-doe\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "143",
+							"uri": "http://frontend/css/578.d622add5.css",
+							"nodeName": "http:\/\/frontend\/css\/578.d622add5.css",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "35",
+							"uri": "http://frontend/css/732.d622add5.css",
+							"nodeName": "http:\/\/frontend\/css\/732.d622add5.css",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "38",
+							"uri": "http://frontend/css/874.d622add5.css",
+							"nodeName": "http:\/\/frontend\/css\/874.d622add5.css",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "217",
+							"uri": "http://frontend/css/977.d622add5.css",
+							"nodeName": "http:\/\/frontend\/css\/977.d622add5.css",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "55",
+							"uri": "http://frontend/css/main.ecca40fe.css",
+							"nodeName": "http:\/\/frontend\/css\/main.ecca40fe.css",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "37",
+							"uri": "http://frontend/favicon.ico",
+							"nodeName": "http:\/\/frontend\/favicon.ico",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "135",
+							"uri": "http://frontend/main.25f5b96f427dd8b7bbbe.js",
+							"nodeName": "http:\/\/frontend\/main.25f5b96f427dd8b7bbbe.js",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "294",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&author=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (author,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "456",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&favorited=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (favorited,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "535",
+							"uri": "http://frontend/profile/bob/",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "325",
+							"uri": "http://frontend/profile/bob/?page=1&source=global&author=bob",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/ (author,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						},
+						{
+							"id": "481",
+							"uri": "http://frontend/profile/bob/?page=1&source=global&favorited=bob",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/ (favorited,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "nginx/1.31.11",
+							"otherinfo": ""
+						}
+					],
+					"count": "41",
+					"systemic": false,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to suppress the \"Server\" header or provide generic details.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://httpd.apache.org/docs/current/mod/core.html#servertokens</p><p>https://learn.microsoft.com/en-us/previous-versions/msp-n-p/ff648552(v=pandp.10)</p><p>https://www.troyhunt.com/shhh-dont-let-your-response-headers/</p>",
+					"cweid": "497",
+					"wascid": "13",
+					"sourceid": "49"
+				},
+				{
+					"pluginid": "10021",
+					"alertRef": "10021",
+					"alert": "X-Content-Type-Options Header Missing",
+					"name": "X-Content-Type-Options Header Missing",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>The Anti-MIME-Sniffing header X-Content-Type-Options was not set to 'nosniff'. This allows older versions of Internet Explorer and Chrome to perform MIME-sniffing on the response body, potentially causing the response body to be interpreted and displayed as a content type other than the declared content type. Current (early 2014) and legacy versions of Firefox will use the declared content type (if one is set), rather than performing MIME-sniffing.</p>",
+					"instances":[ 
+						{
+							"id": "34",
+							"uri": "http://frontend/",
+							"nodeName": "http:\/\/frontend\/",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "52",
+							"uri": "http://frontend/?page=1&source=global",
+							"nodeName": "http:\/\/frontend\/ (page,source)",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "422",
+							"uri": "http://frontend/?source=global&page=1&tag=testing",
+							"nodeName": "http:\/\/frontend\/ (page,source,tag)",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "68",
+							"uri": "http://frontend/101.d83311dcc90ea093204a.js",
+							"nodeName": "http:\/\/frontend\/101.d83311dcc90ea093204a.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "228",
+							"uri": "http://frontend/113.6270e7b8feab706b3df9.js",
+							"nodeName": "http:\/\/frontend\/113.6270e7b8feab706b3df9.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "234",
+							"uri": "http://frontend/249.65a94eed4c9fcb6227d9.js",
+							"nodeName": "http:\/\/frontend\/249.65a94eed4c9fcb6227d9.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "196",
+							"uri": "http://frontend/250.3a91efdf3d3c7ecd1f11.js",
+							"nodeName": "http:\/\/frontend\/250.3a91efdf3d3c7ecd1f11.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "45",
+							"uri": "http://frontend/381.cc165a4d2e91d5911a81.js",
+							"nodeName": "http:\/\/frontend\/381.cc165a4d2e91d5911a81.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "76",
+							"uri": "http://frontend/431.9a0faa7e162b89ed0feb.js",
+							"nodeName": "http:\/\/frontend\/431.9a0faa7e162b89ed0feb.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "160",
+							"uri": "http://frontend/439.6dc25ebae9b4e82c0f36.js",
+							"nodeName": "http:\/\/frontend\/439.6dc25ebae9b4e82c0f36.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "97",
+							"uri": "http://frontend/451.b60d881476eef43cf4e4.js",
+							"nodeName": "http:\/\/frontend\/451.b60d881476eef43cf4e4.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "169",
+							"uri": "http://frontend/501.50f58a11d911185dc179.js",
+							"nodeName": "http:\/\/frontend\/501.50f58a11d911185dc179.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "93",
+							"uri": "http://frontend/529.019946844e8fe6e960be.js",
+							"nodeName": "http:\/\/frontend\/529.019946844e8fe6e960be.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "154",
+							"uri": "http://frontend/578.a2e6db86fc758d7c3373.js",
+							"nodeName": "http:\/\/frontend\/578.a2e6db86fc758d7c3373.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "192",
+							"uri": "http://frontend/605.35718b09c68084a67fab.js",
+							"nodeName": "http:\/\/frontend\/605.35718b09c68084a67fab.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "176",
+							"uri": "http://frontend/621.b6d24668a99e7f04c0c7.js",
+							"nodeName": "http:\/\/frontend\/621.b6d24668a99e7f04c0c7.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "82",
+							"uri": "http://frontend/732.582144b50ff28243eb1a.js",
+							"nodeName": "http:\/\/frontend\/732.582144b50ff28243eb1a.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "184",
+							"uri": "http://frontend/76.272fcb157fe85a0c0bc0.js",
+							"nodeName": "http:\/\/frontend\/76.272fcb157fe85a0c0bc0.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "187",
+							"uri": "http://frontend/803.e93c7db799bef3e8e4b1.js",
+							"nodeName": "http:\/\/frontend\/803.e93c7db799bef3e8e4b1.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "42",
+							"uri": "http://frontend/874.ca787804982e597352f5.js",
+							"nodeName": "http:\/\/frontend\/874.ca787804982e597352f5.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "80",
+							"uri": "http://frontend/949.fb95f477cb4f789c0b2c.js",
+							"nodeName": "http:\/\/frontend\/949.fb95f477cb4f789c0b2c.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "88",
+							"uri": "http://frontend/969.e8950c2081e224bebe39.js",
+							"nodeName": "http:\/\/frontend\/969.e8950c2081e224bebe39.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "244",
+							"uri": "http://frontend/977.6dc88ea5e7108f8f618b.js",
+							"nodeName": "http:\/\/frontend\/977.6dc88ea5e7108f8f618b.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "549",
+							"uri": "http://frontend/article/alice-article-1/",
+							"nodeName": "http:\/\/frontend\/article\/alice-article-1\/",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "565",
+							"uri": "http://frontend/article/alice-article-3/",
+							"nodeName": "http:\/\/frontend\/article\/alice-article-3\/",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "541",
+							"uri": "http://frontend/article/bob-article-1/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-1\/",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "402",
+							"uri": "http://frontend/article/bob-article-2/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-2\/",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "364",
+							"uri": "http://frontend/article/bob-article-3/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-3\/",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "368",
+							"uri": "http://frontend/article/john-doe/",
+							"nodeName": "http:\/\/frontend\/article\/john-doe\/",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "147",
+							"uri": "http://frontend/css/578.d622add5.css",
+							"nodeName": "http:\/\/frontend\/css\/578.d622add5.css",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "36",
+							"uri": "http://frontend/css/732.d622add5.css",
+							"nodeName": "http:\/\/frontend\/css\/732.d622add5.css",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "39",
+							"uri": "http://frontend/css/874.d622add5.css",
+							"nodeName": "http:\/\/frontend\/css\/874.d622add5.css",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "218",
+							"uri": "http://frontend/css/977.d622add5.css",
+							"nodeName": "http:\/\/frontend\/css\/977.d622add5.css",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "64",
+							"uri": "http://frontend/css/main.ecca40fe.css",
+							"nodeName": "http:\/\/frontend\/css\/main.ecca40fe.css",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "40",
+							"uri": "http://frontend/favicon.ico",
+							"nodeName": "http:\/\/frontend\/favicon.ico",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "138",
+							"uri": "http://frontend/main.25f5b96f427dd8b7bbbe.js",
+							"nodeName": "http:\/\/frontend\/main.25f5b96f427dd8b7bbbe.js",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "300",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&author=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (author,page,source)",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "460",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&favorited=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (favorited,page,source)",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "538",
+							"uri": "http://frontend/profile/bob/",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "329",
+							"uri": "http://frontend/profile/bob/?page=1&source=global&author=bob",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/ (author,page,source)",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "487",
+							"uri": "http://frontend/profile/bob/?page=1&source=global&favorited=bob",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/ (favorited,page,source)",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						}
+					],
+					"count": "41",
+					"systemic": false,
+					"solution": "<p>Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to 'nosniff' for all web pages.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that does not perform MIME-sniffing at all, or that can be directed by the web application/web server to not perform MIME-sniffing.</p>",
+					"otherinfo": "<p>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.</p><p>At \"High\" threshold this scan rule will not alert on client or server error responses.</p>",
+					"reference": "<p>https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85)</p><p>https://owasp.org/www-community/Security_Headers</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "49"
+				},
+				{
+					"pluginid": "120000",
+					"alertRef": "120000-1",
+					"alert": "Information Disclosure - Information in Browser localStorage",
+					"name": "Information Disclosure - Information in Browser localStorage",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>Information was stored in browser localStorage.</p><p>This is not unusual or necessarily unsafe - this informational alert has been raised to help you get a better understanding of what this app is doing. For more details see the Client tabs - this information was set directly in the browser and will therefore not necessarily appear in this form in any HTTP(S) messages.</p>",
+					"instances":[ 
+						{
+							"id": "27",
+							"uri": "http://frontend/",
+							"nodeName": "http:\/\/frontend\/",
+							"method": "GET",
+							"param": "persist:root",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "The following data (key=value) was set: persist:root={\"session\":\"null\",\"_persist\":\"{\\\"version\\\":-1,\\\"rehydrated\\\":true}\"}\nNote that this alert will only be raised once for each URL + key."
+						},
+						{
+							"id": "28",
+							"uri": "http://frontend/?page=1&source=global",
+							"nodeName": "http:\/\/frontend\/ (page,source)",
+							"method": "GET",
+							"param": "persist:root",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "The following data (key=value) was set: persist:root={\"session\":\"null\",\"_persist\":\"{\\\"version\\\":-1,\\\"rehydrated\\\":true}\"}\nNote that this alert will only be raised once for each URL + key."
+						},
+						{
+							"id": "639",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&author=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (author,page,source)",
+							"method": "GET",
+							"param": "persist:root",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "The following data (key=value) was set: persist:root={\"session\":\"{\\\"email\\\":\\\"alice@example.com\\\",\\\"token\\\":\\\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk3NTM4MjY0LCJ1c2VyX2lkIjoxLCJzZXNzaW9uX2lkIjoiTTAwLTQ1LV9PZGJhZW5nQV8wUDhfWU92QS0wVE1LbHVZT0UxWmJLTTJ6WSJ9.TdJ5NyCwFg6VbmURFyCBAVrxvSXlwpY774prK6hS-wQ\\\",\\\"username\\\":\\\"alice\\\",\\\"image\\\":\\\"\\\",\\\"bio\\\":\\\"Changed by the crawl\\\"}\",\"_persist\":\"{\\\"version\\\":-1,\\\"rehydrated\\\":true}\"}\nNote that this alert will only be raised once for each URL + key."
+						}
+					],
+					"count": "3",
+					"systemic": false,
+					"solution": "<p>This is an informational alert and no action is necessary. </p>",
+					"otherinfo": "<p>The following data (key=value) was set: persist:root={\"session\":\"null\",\"_persist\":\"{\\\"version\\\":-1,\\\"rehydrated\\\":true}\"}</p><p>Note that this alert will only be raised once for each URL + key.</p>",
+					"reference": "",
+					"cweid": "359",
+					"wascid": "13",
+					"sourceid": "49"
+				},
+				{
+					"pluginid": "10109",
+					"alertRef": "10109",
+					"alert": "Modern Web Application",
+					"name": "Modern Web Application",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one.</p>",
+					"instances":[ 
+						{
+							"id": "31",
+							"uri": "http://frontend/",
+							"nodeName": "http:\/\/frontend\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "48",
+							"uri": "http://frontend/?page=1&source=global",
+							"nodeName": "http:\/\/frontend\/ (page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "405",
+							"uri": "http://frontend/?source=global&page=1&tag=testing",
+							"nodeName": "http:\/\/frontend\/ (page,source,tag)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "546",
+							"uri": "http://frontend/article/alice-article-1/",
+							"nodeName": "http:\/\/frontend\/article\/alice-article-1\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "561",
+							"uri": "http://frontend/article/alice-article-3/",
+							"nodeName": "http:\/\/frontend\/article\/alice-article-3\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "537",
+							"uri": "http://frontend/article/bob-article-1/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-1\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "387",
+							"uri": "http://frontend/article/bob-article-2/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-2\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "344",
+							"uri": "http://frontend/article/bob-article-3/",
+							"nodeName": "http:\/\/frontend\/article\/bob-article-3\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "355",
+							"uri": "http://frontend/article/john-doe/",
+							"nodeName": "http:\/\/frontend\/article\/john-doe\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "291",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&author=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (author,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "454",
+							"uri": "http://frontend/profile/alice/?page=1&source=global&favorited=alice",
+							"nodeName": "http:\/\/frontend\/profile\/alice\/ (favorited,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "533",
+							"uri": "http://frontend/profile/bob/",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "323",
+							"uri": "http://frontend/profile/bob/?page=1&source=global&author=bob",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/ (author,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "479",
+							"uri": "http://frontend/profile/bob/?page=1&source=global&favorited=bob",
+							"nodeName": "http:\/\/frontend\/profile\/bob\/ (favorited,page,source)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script defer=\"defer\" src=\"/main.25f5b96f427dd8b7bbbe.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						}
+					],
+					"count": "14",
+					"systemic": false,
+					"solution": "<p>This is an informational alert and so no changes are required.</p>",
+					"otherinfo": "<p>No links have been found while there are scripts, which is an indication that this is a modern web application.</p>",
+					"reference": "",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "49"
+				}
+			]
+		},
+		{
+			"@name": "http://backend.localhost:8003",
+			"@host": "backend.localhost",
+			"@port": "8003",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "10038",
+					"alertRef": "10038-1",
+					"alert": "Content Security Policy (CSP) Header Not Set",
+					"name": "Content Security Policy (CSP) Header Not Set",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
+					"instances":[ 
+						{
+							"id": "20",
+							"uri": "http://backend.localhost:8003/api/articles/alice-article-2",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/alice-article-2",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "7",
+							"uri": "http://backend.localhost:8003/api/articles/bob-article-1/comments/7",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/bob-article-1\/comments\/7",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "22",
+							"uri": "http://backend.localhost:8003/auth/sessions/session_id/",
+							"nodeName": "http:\/\/backend.localhost:8003\/auth\/sessions\/session_id\/",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "26",
+							"uri": "http://backend.localhost:8003/auth/login/",
+							"nodeName": "http:\/\/backend.localhost:8003\/auth\/login\/ ()({username,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "17",
+							"uri": "http://backend.localhost:8003/auth/logout/",
+							"nodeName": "http:\/\/backend.localhost:8003\/auth\/logout\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "23",
+							"uri": "http://backend.localhost:8003/auth/logout/all/",
+							"nodeName": "http:\/\/backend.localhost:8003\/auth\/logout\/all\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "21",
+							"uri": "http://backend.localhost:8003/auth/refresh/",
+							"nodeName": "http:\/\/backend.localhost:8003\/auth\/refresh\/ ()({refresh_token})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "7",
+					"systemic": false,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP</p><p>https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</p><p>https://www.w3.org/TR/CSP/</p><p>https://w3c.github.io/webappsec-csp/</p><p>https://web.dev/articles/csp</p><p>https://caniuse.com/#feat=contentsecuritypolicy</p><p>https://content-security-policy.com/</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "46"
+				},
+				{
+					"pluginid": "10098",
+					"alertRef": "10098",
+					"alert": "Cross-Domain Misconfiguration",
+					"name": "Cross-Domain Misconfiguration",
+					"riskcode": "2",
+					"confidence": "2",
+					"riskdesc": "Medium (Medium)",
+					"desc": "<p>Web browser data loading may be possible, due to a Cross Origin Resource Sharing (CORS) misconfiguration on the web server.</p>",
+					"instances":[ 
+						{
+							"id": "155",
+							"uri": "http://backend.localhost:8003/api/articles?author=alice&offset=0&limit=10",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles (author,limit,offset)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "299",
+							"uri": "http://backend.localhost:8003/api/articles?favorited=alice&offset=0&limit=10",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles (favorited,limit,offset)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "43",
+							"uri": "http://backend.localhost:8003/api/articles?offset=0&limit=10",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles (limit,offset)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "257",
+							"uri": "http://backend.localhost:8003/api/articles?tag=testing&offset=0&limit=10",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles (limit,offset,tag)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "543",
+							"uri": "http://backend.localhost:8003/api/articles/alice-article-1",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/alice-article-1",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "544",
+							"uri": "http://backend.localhost:8003/api/articles/alice-article-1/comments",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/alice-article-1\/comments",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "554",
+							"uri": "http://backend.localhost:8003/api/articles/alice-article-3",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/alice-article-3",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "552",
+							"uri": "http://backend.localhost:8003/api/articles/alice-article-3/comments",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/alice-article-3\/comments",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "527",
+							"uri": "http://backend.localhost:8003/api/articles/bob-article-1",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/bob-article-1",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "531",
+							"uri": "http://backend.localhost:8003/api/articles/bob-article-1/comments",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/bob-article-1\/comments",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "252",
+							"uri": "http://backend.localhost:8003/api/articles/bob-article-2",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/bob-article-2",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "251",
+							"uri": "http://backend.localhost:8003/api/articles/bob-article-2/comments",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/bob-article-2\/comments",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "219",
+							"uri": "http://backend.localhost:8003/api/articles/bob-article-3",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/bob-article-3",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "222",
+							"uri": "http://backend.localhost:8003/api/articles/bob-article-3/comments",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/bob-article-3\/comments",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "224",
+							"uri": "http://backend.localhost:8003/api/articles/john-doe",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/john-doe",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "223",
+							"uri": "http://backend.localhost:8003/api/articles/john-doe/comments",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/articles\/john-doe\/comments",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "146",
+							"uri": "http://backend.localhost:8003/api/profiles/alice",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/profiles\/alice",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "199",
+							"uri": "http://backend.localhost:8003/api/profiles/bob",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/profiles\/bob",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "51",
+							"uri": "http://backend.localhost:8003/api/tags",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/tags",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "636",
+							"uri": "http://backend.localhost:8003/api/user",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/user",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "631",
+							"uri": "http://backend.localhost:8003/api/users/login",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/users\/login ()({user:{email,password}})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						},
+						{
+							"id": "637",
+							"uri": "http://backend.localhost:8003/api/user",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/user ()({user:{email,username,bio,image,password}})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "access-control-allow-origin: *",
+							"otherinfo": "The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing."
+						}
+					],
+					"count": "22",
+					"systemic": false,
+					"solution": "<p>Ensure that sensitive data is not available in an unauthenticated manner (using IP address white-listing, for instance).</p><p>Configure the \"Access-Control-Allow-Origin\" HTTP header to a more restrictive set of domains, or remove all CORS headers entirely, to allow the web browser to enforce the Same Origin Policy (SOP) in a more restrictive manner.</p>",
+					"otherinfo": "<p>The CORS misconfiguration on the web server permits cross-domain read requests from arbitrary third party domains, using unauthenticated APIs on this domain. Web browser implementations do not permit arbitrary third parties to read the response from authenticated APIs, however. This reduces the risk somewhat. This misconfiguration could be used by an attacker to access data that is available in an unauthenticated manner, but which uses some other form of security, such as IP address white-listing.</p>",
+					"reference": "<p>https://vulncat.fortify.com/en/detail?category=HTML5&subcategory=Overly%20Permissive%20CORS%20Policy</p>",
+					"cweid": "264",
+					"wascid": "14",
+					"sourceid": "117"
+				},
+				{
+					"pluginid": "90022",
+					"alertRef": "90022",
+					"alert": "Application Error Disclosure",
+					"name": "Application Error Disclosure",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>This page contains an error/warning message that may disclose sensitive information like the location of the file that produced the unhandled exception. This information can be used to launch further attacks against the web application. The alert could be a false positive if the error message is found inside a documentation page.</p>",
+					"instances":[ 
+						{
+							"id": "11",
+							"uri": "http://backend.localhost:8003/auth/sessions/session_id/",
+							"nodeName": "http:\/\/backend.localhost:8003\/auth\/sessions\/session_id\/",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "HTTP/1.1 500 Internal Server Error",
+							"otherinfo": ""
+						},
+						{
+							"id": "25",
+							"uri": "http://backend.localhost:8003/auth/login/",
+							"nodeName": "http:\/\/backend.localhost:8003\/auth\/login\/ ()({username,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "HTTP/1.1 500 Internal Server Error",
+							"otherinfo": ""
+						},
+						{
+							"id": "13",
+							"uri": "http://backend.localhost:8003/auth/logout/all/",
+							"nodeName": "http:\/\/backend.localhost:8003\/auth\/logout\/all\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "HTTP/1.1 500 Internal Server Error",
+							"otherinfo": ""
+						},
+						{
+							"id": "12",
+							"uri": "http://backend.localhost:8003/auth/refresh/",
+							"nodeName": "http:\/\/backend.localhost:8003\/auth\/refresh\/ ()({refresh_token})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "HTTP/1.1 500 Internal Server Error",
+							"otherinfo": ""
+						}
+					],
+					"count": "4",
+					"systemic": false,
+					"solution": "<p>Review the source code of this page. Implement custom error pages. Consider implementing a mechanism to provide a unique error reference/identifier to the client (browser) while logging the details on the server side and not exposing them to the user.</p>",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "550",
+					"wascid": "13",
+					"sourceid": "36"
+				},
+				{
+					"pluginid": "10111",
+					"alertRef": "10111",
+					"alert": "Authentication Request Identified",
+					"name": "Authentication Request Identified",
+					"riskcode": "0",
+					"confidence": "1",
+					"riskdesc": "Informational (Low)",
+					"desc": "<p>The given request has been identified as an authentication request. The 'Other Info' field contains a set of key=value lines which identify any relevant fields. If the request is in a context which has an Authentication Method set to \"Auto-Detect\" then this rule will change the authentication to match the request identified.</p>",
+					"instances":[ 
+						{
+							"id": "4",
+							"uri": "http://backend.localhost:8003/api/users",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/users ()({user:{email,password,username}})",
+							"method": "POST",
+							"param": "user.email",
+							"attack": "",
+							"evidence": "user.password",
+							"otherinfo": "userParam=user.email\nuserValue=zaproxy@example.com\npasswordParam=user.password"
+						},
+						{
+							"id": "18",
+							"uri": "http://backend.localhost:8003/api/users",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/users ()({user:{username,email,password}})",
+							"method": "POST",
+							"param": "user.email",
+							"attack": "",
+							"evidence": "user.password",
+							"otherinfo": "userParam=user.email\nuserValue=carol@example.com\npasswordParam=user.password"
+						},
+						{
+							"id": "0",
+							"uri": "http://backend.localhost:8003/api/users/login",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/users\/login ()({user:{email,password}})",
+							"method": "POST",
+							"param": "user.email",
+							"attack": "",
+							"evidence": "user.password",
+							"otherinfo": "userParam=user.email\nuserValue=alice@example.com\npasswordParam=user.password"
+						},
+						{
+							"id": "10",
+							"uri": "http://backend.localhost:8003/auth/login/",
+							"nodeName": "http:\/\/backend.localhost:8003\/auth\/login\/ ()({username,password})",
+							"method": "POST",
+							"param": "username",
+							"attack": "",
+							"evidence": "password",
+							"otherinfo": "userParam=username\nuserValue=bob\npasswordParam=password"
+						}
+					],
+					"count": "4",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>userParam=user.email</p><p>userValue=zaproxy@example.com</p><p>passwordParam=user.password</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/auth-req-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "5"
+				},
+				{
+					"pluginid": "10112",
+					"alertRef": "10112",
+					"alert": "Session Management Response Identified",
+					"name": "Session Management Response Identified",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The given response has been identified as containing a session management token. The 'Other Info' field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to \"Auto-Detect\" then this rule will change the session management to use the tokens identified.</p>",
+					"instances":[ 
+						{
+							"id": "2",
+							"uri": "http://backend.localhost:8003/api/user",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/user",
+							"method": "GET",
+							"param": "user.token",
+							"attack": "",
+							"evidence": "user.token",
+							"otherinfo": "json:user.token"
+						},
+						{
+							"id": "24",
+							"uri": "http://backend.localhost:8003/api/users",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/users ()({user:{username,email,password}})",
+							"method": "POST",
+							"param": "user.token",
+							"attack": "",
+							"evidence": "user.token",
+							"otherinfo": "json:user.token"
+						},
+						{
+							"id": "1",
+							"uri": "http://backend.localhost:8003/api/users/login",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/users\/login ()({user:{email,password}})",
+							"method": "POST",
+							"param": "user.token",
+							"attack": "",
+							"evidence": "user.token",
+							"otherinfo": "json:user.token"
+						},
+						{
+							"id": "14",
+							"uri": "http://backend.localhost:8003/api/user",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/user ()({user:{bio}})",
+							"method": "PUT",
+							"param": "user.token",
+							"attack": "",
+							"evidence": "user.token",
+							"otherinfo": "json:user.token"
+						},
+						{
+							"id": "632",
+							"uri": "http://backend.localhost:8003/api/user",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/user ()({user:{email,username,bio,image,password}})",
+							"method": "PUT",
+							"param": "user.token",
+							"attack": "",
+							"evidence": "user.token",
+							"otherinfo": "json:user.token"
+						},
+						{
+							"id": "635",
+							"uri": "http://backend.localhost:8003/api/user",
+							"nodeName": "http:\/\/backend.localhost:8003\/api\/user ()({user:{email,username,bio,image,password}})",
+							"method": "PUT",
+							"param": "user.token",
+							"attack": "",
+							"evidence": "user.token",
+							"otherinfo": "json:user.token"
+						}
+					],
+					"count": "6",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>json:user.token</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "9"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
 }

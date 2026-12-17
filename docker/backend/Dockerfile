@@ -15,5 +15,6 @@ RUN pip install --no-cache-dir --requirement /tmp/requirements.txt
 
 COPY . .
 
-EXPOSE 8000
-CMD ["sh", "-c", "python manage.py migrate && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 4"]
+# The port is the same inside and outside the container, so that one API address works everywhere.
+ENV PORT=8000
+CMD ["sh", "-c", "python manage.py migrate && exec gunicorn config.wsgi:application --bind \"0.0.0.0:$PORT\" --workers 4"]

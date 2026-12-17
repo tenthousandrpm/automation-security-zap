@@ -1,6 +1,7 @@
 # The Known Alerts. README.md says how to judge a new Alert and add it here. An endpoint is written
-# as in the Backend's API definition, such as /api/articles/{slug}.
-- rule: 90022
+# as a pattern, such as /api/articles/{slug} in the Backend or /article/{slug}/ in the Frontend.
+- application: Backend
+  rule: 90022
   name: Application Error Disclosure
   reason: >-
     The Backend answers a wrong password, an invalid or ended token and an unknown session with a
@@ -13,7 +14,8 @@
     - { method: POST, endpoint: /auth/logout/all/ }
     - { method: DELETE, endpoint: "/auth/sessions/{session_id}/" }
 
-- rule: 10038
+- application: Backend
+  rule: 10038
   name: Content Security Policy (CSP) Header Not Set
   reason: >-
     These responses are empty or a fixed error page, labelled as HTML. They contain no scripts and

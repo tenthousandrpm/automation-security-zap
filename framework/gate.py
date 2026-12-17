@@ -1,7 +1,7 @@
 """The Alert gate: compares ZAP's Alerts with the list of Known Alerts (ADR 0001).
 
-It only reads those two and the Backend's API definition, and knows nothing about Docker, CI or a
-running ZAP.
+It only reads those two and the endpoints of both applications, and knows nothing about Docker, CI
+or a running ZAP.
 """
 
 import argparse
@@ -10,12 +10,12 @@ import sys
 from dataclasses import dataclass, field
 from enum import IntEnum
 from pathlib import Path
-from typing import Annotated, Any, Self
+from typing import Annotated, Any, Literal, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, ValidationError, model_validator
 
-from framework.api_definition import ApiDefinition
+from framework.endpoints import Endpoints, api_definition_from
 
 
 class Risk(IntEnum):
@@ -29,9 +29,13 @@ class Risk(IntEnum):
 
 @dataclass(frozen=True)
 class Alert:
-    """Two Alerts are the same if they share the rule, method, endpoint and parameter (ADR 0001)."""
+    """Two Alerts are the same if they share the rule, method, endpoint and parameter (ADR 0001).
+
+    The application is part of the endpoint, because both have addresses such as /.
+    """
 
     rule: int
+    application: str
     method: str
     endpoint: str
     parameter: str
@@ -41,7 +45,8 @@ class Alert:
 
     def __str__(self) -> str:
         parameter = f", parameter {self.parameter}" if self.parameter else ""
-        return f"{f'{self.rule} {self.name}'.strip()}, {self.method} {self.endpoint}{parameter}"
+        label = f"{self.rule} {self.name}".strip()
+        return f"{label}, {self.application}: {self.method} {self.endpoint}{parameter}"
 
 
 class InvalidEntry(Exception):
@@ -62,6 +67,7 @@ class KnownEntry(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
+    application: Literal["Backend", "Frontend"]
     rule: int
     name: str = ""
     issue: PositiveInt | None = None
@@ -99,13 +105,13 @@ class Verdict:
 def judge(
     report: dict[str, Any],
     known: list[dict[str, Any]],
-    api_definition: ApiDefinition,
+    endpoints: Endpoints,
     *,
     full_scan: bool,
 ) -> Verdict:
     """Judge ZAP's `traditional-json` report against the entries of `known-alerts.yaml`."""
-    listed = _known_alerts(known, api_definition)
-    alerts = _alerts(report, api_definition)
+    listed = _known_alerts(known, endpoints)
+    alerts = _alerts(report, endpoints)
     return Verdict(
         new=[alert for alert in alerts if alert.risk != Risk.INFORMATIONAL and alert not in listed],
         # A quick scan can't report the Alerts that need an attack, so it says nothing about them.
@@ -113,7 +119,7 @@ def judge(
     )
 
 
-def _known_alerts(entries: list[dict[str, Any]], api_definition: ApiDefinition) -> list[Alert]:
+def _known_alerts(entries: list[dict[str, Any]], endpoints: Endpoints) -> list[Alert]:
     listed = []
     for position, content in enumerate(entries, start=1):
         label = f"Entry {position} ({content.get('rule')} {content.get('name', '')})"
@@ -126,22 +132,30 @@ def _known_alerts(entries: list[dict[str, Any]], api_definition: ApiDefinition) 
             )
             raise InvalidEntry(f"{label}: {problems}") from error
         for alert in entry.alerts:
-            pattern = api_definition.endpoint_of(alert.endpoint)
+            pattern = endpoints.in_application(entry.application, alert.endpoint).path
             if pattern != alert.endpoint:
                 raise InvalidEntry(f"{label}: write {alert.endpoint} as {pattern}")
             listed.append(
-                Alert(entry.rule, alert.method, alert.endpoint, alert.parameter, entry.name)
+                Alert(
+                    entry.rule,
+                    entry.application,
+                    alert.method,
+                    alert.endpoint,
+                    alert.parameter,
+                    entry.name,
+                )
             )
     return listed
 
 
-def _alerts(report: dict[str, Any], api_definition: ApiDefinition) -> list[Alert]:
+def _alerts(report: dict[str, Any], endpoints: Endpoints) -> list[Alert]:
     alerts = [
         Alert(
             rule=int(alert["pluginid"]),
+            application=endpoints.of(instance["uri"]).application,
             method=instance["method"],
             # The query isn't part of the endpoint: the parameter already names what matters in it.
-            endpoint=api_definition.endpoint_of(instance["uri"]),
+            endpoint=endpoints.of(instance["uri"]).path,
             parameter=instance["param"],
             name=alert["name"],
             risk=Risk(int(alert["riskcode"])),
@@ -158,6 +172,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Compare a scan's Alerts with the Known Alerts.")
     parser.add_argument("report", type=Path, help="ZAP's traditional-json report")
     parser.add_argument("traffic", type=Path, help="ZAP's recorded traffic, as a HAR file")
+    parser.add_argument("frontend_router", type=Path, help="the Frontend's list of routes")
     parser.add_argument("known_alerts", type=Path, help="the list of Known Alerts")
     parser.add_argument(
         "--full-scan", action="store_true", help="warn about Known Alerts that weren't reported"
@@ -166,11 +181,10 @@ def main() -> int:
 
     report = json.loads(args.report.read_text())
     requests = json.loads(args.traffic.read_text())["log"]["entries"]
+    endpoints = Endpoints(api_definition_from(requests), args.frontend_router.read_text())
     known = yaml.safe_load(args.known_alerts.read_text()) or []
     try:
-        verdict = judge(
-            report, known, ApiDefinition.from_traffic(requests), full_scan=args.full_scan
-        )
+        verdict = judge(report, known, endpoints, full_scan=args.full_scan)
     except InvalidEntry as error:
         print(f"Alert gate: FAILED. {args.known_alerts} is invalid. {error}.")
         return 1

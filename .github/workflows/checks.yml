@@ -52,6 +52,6 @@ jobs:
         with:
           name: zap-report
           path: results/
-      - name: Show the Backend's logs
+      - name: Show the applications' logs
         if: failure() || cancelled() # a timeout counts as cancelled
         run: docker compose logs --no-color --timestamps

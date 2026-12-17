@@ -1,15 +1,16 @@
-# The quick scan: ZAP sends ordinary requests to the Backend and observes the traffic, without
-# attacking. The users, articles and comments named here are created by framework/test_data.py.
+# The quick scan: ZAP sends ordinary requests to the Backend, uses the Frontend in a browser, and
+# observes the traffic, without attacking. The users, articles and comments named here are created by
+# framework/test_data.py.
 env:
   contexts:
     - name: Backend
-      urls: ["http://backend:8000"]
-      includePaths: ["http://backend:8000/.*"]
+      urls: ["http://backend.localhost:${BACKEND_PORT}"]
+      includePaths: ["http://backend.localhost:${BACKEND_PORT}/.*"]
       authentication:
         method: json
         parameters:
-          loginPageUrl: http://backend:8000/api/users/login
-          loginRequestUrl: http://backend:8000/api/users/login
+          loginPageUrl: http://backend.localhost:${BACKEND_PORT}/api/users/login
+          loginRequestUrl: http://backend.localhost:${BACKEND_PORT}/api/users/login
           loginRequestBody: '{"user":{"email":"{%username%}","password":"{%password%}"}}'
         # The Backend gives this answer when a login is missing, expired or ended. ZAP then logs
         # in again and repeats the request.
@@ -23,6 +24,53 @@ env:
           Authorization: "Bearer {%json:user.token%}"
       users:
         - name: alice
+          credentials:
+            username: alice@example.com
+            password: ${SCAN_PASSWORD}
+    - name: Frontend
+      urls: ["http://frontend"]
+      # Both applications, because the Frontend's pages send requests to the Backend.
+      includePaths: ["http://frontend/.*", "http://backend.localhost:${BACKEND_PORT}/.*"]
+      authentication:
+        method: browser
+        parameters:
+          loginPageUrl: http://frontend/login/
+          loginPageWait: 2
+          browserId: firefox-headless
+          # The Frontend forgets the login when a page is loaded again, and ZAP's spiders load every
+          # page by its address. So the pages that need a login are visited here, by clicking.
+          steps:
+            - { description: Email, type: USERNAME, cssSelector: "[data-test=login-email]", timeout: 10000 }
+            - { description: Password, type: PASSWORD, cssSelector: "[data-test=login-password]" }
+            - { description: Log in, type: CLICK, cssSelector: "[data-test=login-submit]" }
+            # Login and saving the settings both end by opening the profile, which would undo a click on
+            # a link before that. Only the profile has this tab, so ZAP waits for it.
+            - { description: Wait for the profile, type: CLICK, cssSelector: "[data-test=profile-tab-my-articles]", timeout: 10000 }
+            - { description: Open the settings, type: CLICK, cssSelector: 'a[href="/settings/"]', timeout: 10000 }
+            - { description: Change the bio, type: CUSTOM_FIELD, cssSelector: "[data-test=settings-bio]", value: Changed by the crawl, timeout: 10000 }
+            # The form sends an empty password otherwise, which the Backend refuses.
+            - { description: Keep the password, type: PASSWORD, cssSelector: "[data-test=settings-password]" }
+            - { description: Save the settings, type: CLICK, cssSelector: "[data-test=settings-submit]", timeout: 10000 }
+            - { description: Wait for the profile again, type: CLICK, cssSelector: "[data-test=profile-tab-my-articles]", timeout: 10000 }
+            - { description: Open the editor, type: CLICK, cssSelector: 'a[href="/editor/"]', timeout: 10000 }
+            - { description: Title, type: CUSTOM_FIELD, cssSelector: "[data-test=article-title-input]", value: Written by the crawl, timeout: 10000 }
+            - { description: Description, type: CUSTOM_FIELD, cssSelector: "[data-test=article-description-input]", value: About the crawl }
+            - { description: Text, type: CUSTOM_FIELD, cssSelector: "[data-test=article-body-input]", value: The text }
+            - { description: Tags, type: CUSTOM_FIELD, cssSelector: "[data-test=article-tags-input]", value: testing }
+            - { description: Publish the article, type: CLICK, cssSelector: "[data-test=article-submit]", timeout: 10000 }
+            - { description: Comment, type: CUSTOM_FIELD, cssSelector: "[data-test=comment-input]", value: From the crawl, timeout: 10000 }
+            - { description: Post the comment, type: CLICK, cssSelector: "[data-test=comment-submit]", timeout: 10000 }
+            - { description: Edit the article, type: CLICK, cssSelector: 'a[href="/editor/written-by-the-crawl/"]', timeout: 10000 }
+        verification:
+          method: response
+          loggedOutRegex: '\Q"token": ["is missing"]\E'
+      sessionManagement:
+        method: headers
+        parameters:
+          Authorization: "Bearer {%json:user.token%}"
+      users:
+        # ZAP finds users by name, so this one can't be called Alice too.
+        - name: alice-in-a-browser
           credentials:
             username: alice@example.com
             password: ${SCAN_PASSWORD}
@@ -51,8 +99,8 @@ jobs:
 
   - type: openapi
     parameters:
-      apiUrl: http://backend:8000/openapi.json
-      targetUrl: http://backend:8000
+      apiUrl: http://backend.localhost:${BACKEND_PORT}/openapi.json
+      targetUrl: http://backend.localhost:${BACKEND_PORT}
       context: Backend
       user: alice
 
@@ -62,28 +110,45 @@ jobs:
     parameters:
       user: alice
     requests:
-      - url: http://backend:8000/api/users
+      - url: http://backend.localhost:${BACKEND_PORT}/api/users
         method: POST
         headers: ["Content-Type: application/json"]
         data: '{"user":{"username":"carol","email":"carol@example.com","password":"a-new-password"}}'
         responseCode: 201
-      - url: http://backend:8000/api/user
+      - url: http://backend.localhost:${BACKEND_PORT}/api/user
         method: PUT
         headers: ["Content-Type: application/json"]
         data: '{"user":{"bio":"Changed by the scan"}}'
         responseCode: 200
-      - url: http://backend:8000/api/articles/alice-article-1
+      - url: http://backend.localhost:${BACKEND_PORT}/api/articles/alice-article-1
         method: PUT
         headers: ["Content-Type: application/json"]
         data: '{"article":{"body":"Changed by the scan"}}'
         responseCode: 200
-      - url: http://backend:8000/api/articles/alice-article-2
+      - url: http://backend.localhost:${BACKEND_PORT}/api/articles/alice-article-2
         method: DELETE
         responseCode: 204
-      - url: http://backend:8000/auth/login/
+      - url: http://backend.localhost:${BACKEND_PORT}/auth/login/
         method: POST
         headers: ["Content-Type: application/json"]
         data: '{"username":"alice@example.com","password":"${SCAN_PASSWORD}"}'
+        responseCode: 200
+
+  # The public pages, logged out. It normally finishes by itself in about a minute.
+  - type: spiderClient
+    parameters:
+      context: Frontend
+      url: http://frontend/
+      browserId: firefox-headless
+      maxDuration: 3
+      numberOfBrowsers: 4
+
+  # Any request as this user makes ZAP log in first, with all the steps listed above.
+  - type: requestor
+    parameters:
+      user: alice-in-a-browser
+    requests:
+      - url: http://frontend/
         responseCode: 200
 
   # `make scan PAUSE=00:06:00` outlasts the token's five minutes, to show that ZAP logs in again.
@@ -94,10 +159,10 @@ jobs:
     parameters:
       user: alice
     requests:
-      - url: http://backend:8000/api/user
+      - url: http://backend.localhost:${BACKEND_PORT}/api/user
         responseCode: 200
       # Last, because it ends the login. The import only sends it after `/auth/logout/`, when it fails.
-      - url: http://backend:8000/auth/logout/all/
+      - url: http://backend.localhost:${BACKEND_PORT}/auth/logout/all/
         method: POST
         responseCode: 200
 
@@ -113,9 +178,11 @@ jobs:
       template: traditional-html
       reportDir: /zap/wrk
       reportFile: report.html
-      reportTitle: Quick scan of the Backend
+      reportTitle: Quick scan of the Backend and the Frontend
   - type: export
     parameters:
+      # The context that holds both applications. The default is the first one.
+      context: Frontend
       type: har
-      source: history
+      source: all
       fileName: /zap/wrk/traffic.har
