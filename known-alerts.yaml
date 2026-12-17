@@ -1,4 +1,5 @@
-# The Known Alerts. README.md says how to judge a new Alert and add it here.
+# The Known Alerts. README.md says how to judge a new Alert and add it here. An endpoint is written
+# as in the Backend's API definition, such as /api/articles/{slug}.
 - rule: 90022
   name: Application Error Disclosure
   reason: >-
@@ -10,7 +11,7 @@
     - { method: POST, endpoint: /auth/login/ }
     - { method: POST, endpoint: /auth/refresh/ }
     - { method: POST, endpoint: /auth/logout/all/ }
-    - { method: DELETE, endpoint: /auth/sessions/session_id/ }
+    - { method: DELETE, endpoint: "/auth/sessions/{session_id}/" }
 
 - rule: 10038
   name: Content Security Policy (CSP) Header Not Set
@@ -18,9 +19,9 @@
     These responses are empty or a fixed error page, labelled as HTML. They contain no scripts and
     nothing a user wrote, so a policy would have nothing to protect.
   alerts:
-    - { method: DELETE, endpoint: /api/articles/alice-article-2 }
-    - { method: DELETE, endpoint: /api/articles/bob-article-1/comments/7 }
-    - { method: DELETE, endpoint: /auth/sessions/session_id/ }
+    - { method: DELETE, endpoint: "/api/articles/{slug}" }
+    - { method: DELETE, endpoint: "/api/articles/{slug}/comments/{comment_id}" }
+    - { method: DELETE, endpoint: "/auth/sessions/{session_id}/" }
     - { method: POST, endpoint: /auth/login/ }
     - { method: POST, endpoint: /auth/logout/ }
     - { method: POST, endpoint: /auth/logout/all/ }
