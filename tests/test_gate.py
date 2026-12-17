@@ -6,24 +6,27 @@ from typing import Any
 
 import pytest
 
-from framework.api_definition import ApiDefinition
+from framework.endpoints import Endpoints
 from framework.gate import InvalidEntry, Verdict
-from framework.gate import judge as judge_with_definition
+from framework.gate import judge as judge_with_endpoints
 
-# Saved from a real quick scan of the Backend.
+# Saved from a real quick scan, and from the Frontend's source.
 SAVED = Path(__file__).parent / "data"
-API_DEFINITION = ApiDefinition(json.loads((SAVED / "openapi.json").read_text()))
+ENDPOINTS = Endpoints(
+    api_definition=json.loads((SAVED / "openapi.json").read_text()),
+    frontend_router=(SAVED / "router.ts").read_text(),
+)
 
 
 def judge(
     report: dict[str, Any], known: list[dict[str, Any]], *, full_scan: bool = False
 ) -> Verdict:
-    return judge_with_definition(report, known, API_DEFINITION, full_scan=full_scan)
+    return judge_with_endpoints(report, known, ENDPOINTS, full_scan=full_scan)
 
 
 def zap_report(*alerts: dict[str, Any]) -> dict[str, Any]:
     """A report in the shape of ZAP's `traditional-json` template, with only what the gate reads."""
-    return {"site": [{"@name": "http://backend:8000", "alerts": list(alerts)}]}
+    return {"site": [{"@name": "http://backend.localhost:8003", "alerts": list(alerts)}]}
 
 
 def zap_alert(
@@ -31,7 +34,7 @@ def zap_alert(
     rule: str = "90022",
     risk: str = "1",
     method: str = "POST",
-    uri: str = "http://backend:8000/auth/login/",
+    uri: str = "http://backend.localhost:8003/auth/login/",
     param: str = "",
 ) -> dict[str, Any]:
     return {
@@ -57,6 +60,7 @@ def test_an_alert_that_is_not_listed_fails_and_is_named() -> None:
 
 
 KNOWN = {
+    "application": "Backend",
     "rule": 90022,
     "reason": "Only a bug",
     "alerts": [
@@ -69,7 +73,11 @@ KNOWN = {
 def test_a_known_alert_passes() -> None:
     report = zap_report(
         zap_alert(),
-        zap_alert(method="GET", uri="http://backend:8000/api/articles?tag=a&limit=1", param="tag"),
+        zap_alert(
+            method="GET",
+            uri="http://backend.localhost:8003/api/articles?tag=a&limit=1",
+            param="tag",
+        ),
     )
 
     assert judge(report, known=[KNOWN]).passed
@@ -80,7 +88,7 @@ def test_a_known_alert_passes() -> None:
     [
         {"rule": "10038"},
         {"method": "GET"},
-        {"uri": "http://backend:8000/auth/refresh/"},
+        {"uri": "http://backend.localhost:8003/auth/refresh/"},
         {"param": "username"},
     ],
     ids=lambda difference: next(iter(difference)),
@@ -114,7 +122,7 @@ def test_addresses_that_differ_only_in_a_value_are_one_alert(
     first: str, second: str, pattern: str
 ) -> None:
     report = zap_report(
-        *(zap_alert(uri=f"http://backend:8000{address}") for address in (first, second))
+        *(zap_alert(uri=f"http://backend.localhost:8003{address}") for address in (first, second))
     )
 
     assert [alert.endpoint for alert in judge(report, known=[]).new] == [pattern]
@@ -122,23 +130,26 @@ def test_addresses_that_differ_only_in_a_value_are_one_alert(
 
 def test_a_known_alert_passes_for_every_article() -> None:
     known = {
+        "application": "Backend",
         "rule": 90022,
         "reason": "Only a bug",
         "alerts": [{"method": "POST", "endpoint": "/api/articles/{slug}"}],
     }
 
-    assert judge(zap_report(zap_alert(uri="http://backend:8000/api/articles/x")), [known]).passed
+    assert judge(
+        zap_report(zap_alert(uri="http://backend.localhost:8003/api/articles/x")), [known]
+    ).passed
 
 
 def test_a_fixed_address_is_not_taken_for_a_slug() -> None:
-    report = zap_report(zap_alert(uri="http://backend:8000/api/articles/feed"))
+    report = zap_report(zap_alert(uri="http://backend.localhost:8003/api/articles/feed"))
 
     [new] = judge(report, known=[]).new
     assert new.endpoint == "/api/articles/feed"
 
 
 def test_an_address_that_matches_no_pattern_is_still_judged() -> None:
-    report = zap_report(zap_alert(uri="http://backend:8000/admin/login/"))
+    report = zap_report(zap_alert(uri="http://backend.localhost:8003/admin/login/"))
 
     [new] = judge(report, known=[]).new
     assert new.endpoint == "/admin/login/"
@@ -149,18 +160,76 @@ def test_a_saved_scan_is_judged_by_endpoint_pattern() -> None:
 
     new = judge(report, known=[]).new
 
-    assert {(alert.rule, f"{alert.method} {alert.endpoint}") for alert in new} == {
-        (10038, "DELETE /api/articles/{slug}"),
-        (10038, "DELETE /api/articles/{slug}/comments/{comment_id}"),
-        (10038, "DELETE /auth/sessions/{session_id}/"),
-        (10038, "POST /auth/login/"),
-        (10038, "POST /auth/logout/"),
-        (10038, "POST /auth/logout/all/"),
-        (10038, "POST /auth/refresh/"),
-        (90022, "DELETE /auth/sessions/{session_id}/"),
-        (90022, "POST /auth/login/"),
-        (90022, "POST /auth/logout/all/"),
-        (90022, "POST /auth/refresh/"),
+    pages = {
+        "GET /",
+        "GET /404/",
+        "GET /article/{slug}/",
+        "GET /editor/",
+        "GET /editor/{slug}/",
+        "GET /login/",
+        "GET /profile/{username}/",
+        "GET /profile/{username}/favorites/",
+        "GET /register/",
+        "GET /settings/",
+    }
+    files = {
+        "GET /favicon.ico",
+        "GET /main.{hash}.js",
+        "GET /{number}.{hash}.js",
+        "GET /css/main.{hash}.css",
+        "GET /css/{number}.{hash}.css",
+    }
+    preflights = {
+        "OPTIONS /api/articles",
+        "OPTIONS /api/articles/{slug}",
+        "OPTIONS /api/articles/{slug}/comments",
+        "OPTIONS /api/profiles/{username}",
+        "OPTIONS /api/user",
+        "OPTIONS /api/users/login",
+    }
+    found: dict[tuple[str, int], set[str]] = {}
+    for alert in new:
+        found.setdefault((alert.application, alert.rule), set()).add(
+            f"{alert.method} {alert.endpoint}"
+        )
+    assert found == {
+        ("Frontend", 10003): {"GET /main.{hash}.js"},
+        ("Frontend", 10020): pages,
+        ("Frontend", 10021): pages | files,
+        ("Frontend", 10036): pages | files,
+        ("Frontend", 10038): pages,
+        ("Frontend", 90003): pages,
+        ("Frontend", 120001): {"GET /profile/{username}/"},
+        ("Backend", 10038): preflights
+        | {
+            "GET /api/users/login",
+            "DELETE /api/articles/{slug}",
+            "DELETE /api/articles/{slug}/comments/{comment_id}",
+            "DELETE /auth/sessions/{session_id}/",
+            "POST /auth/login/",
+            "POST /auth/logout/",
+            "POST /auth/logout/all/",
+            "POST /auth/refresh/",
+        },
+        ("Backend", 10098): preflights
+        | {
+            "POST /api/articles",
+            "POST /api/articles/{slug}/comments",
+            "GET /api/articles",
+            "GET /api/articles/{slug}",
+            "GET /api/articles/{slug}/comments",
+            "GET /api/profiles/{username}",
+            "GET /api/tags",
+            "GET /api/user",
+            "POST /api/users/login",
+            "PUT /api/user",
+        },
+        ("Backend", 90022): {
+            "DELETE /auth/sessions/{session_id}/",
+            "POST /auth/login/",
+            "POST /auth/logout/all/",
+            "POST /auth/refresh/",
+        },
     }
 
 
@@ -173,6 +242,7 @@ def test_an_entry_with_neither_an_issue_nor_a_reason_is_rejected_by_name(
     explanation: dict[str, Any],
 ) -> None:
     entry = {
+        "application": "Backend",
         "rule": 10038,
         "name": "CSP Header Not Set",
         "alerts": [{"method": "GET", "endpoint": "/api/tags"}],
@@ -196,13 +266,19 @@ def test_an_entry_with_neither_an_issue_nor_a_reason_is_rejected_by_name(
 def test_an_entry_that_would_match_the_wrong_alerts_or_none_is_rejected_by_name(
     alert: dict[str, str],
 ) -> None:
-    entry = {"rule": 10038, "name": "CSP Header Not Set", "reason": "Checked", "alerts": [alert]}
+    entry = {
+        "application": "Backend",
+        "rule": 10038,
+        "name": "CSP Header Not Set",
+        "reason": "Checked",
+        "alerts": [alert],
+    }
 
     with pytest.raises(InvalidEntry, match="10038 CSP Header Not Set"):
         judge(zap_report(), known=[entry])
 
 
-@pytest.mark.parametrize("missing", ["rule", "alerts"])
+@pytest.mark.parametrize("missing", ["application", "rule", "alerts"])
 def test_an_incomplete_entry_is_rejected_by_position(missing: str) -> None:
     entry = {key: value for key, value in KNOWN.items() if key != missing}
 
@@ -211,7 +287,7 @@ def test_an_incomplete_entry_is_rejected_by_position(missing: str) -> None:
 
 
 def test_an_entry_with_an_issue_needs_no_reason() -> None:
-    entry = {"rule": 90022, "issue": 12, "alerts": KNOWN["alerts"]}
+    entry = {key: value for key, value in KNOWN.items() if key != "reason"} | {"issue": 12}
 
     assert judge(zap_report(zap_alert()), known=[entry]).passed
 
@@ -236,7 +312,10 @@ def test_a_missing_known_alert_is_not_mentioned_after_a_quick_scan() -> None:
 def test_the_verdict_gives_its_reasons() -> None:
     report = zap_report(
         zap_alert(
-            risk="2", method="GET", uri="http://backend:8000/api/articles?author=a", param="author"
+            risk="2",
+            method="GET",
+            uri="http://backend.localhost:8003/api/articles?author=a",
+            param="author",
         )
     )
 
@@ -244,9 +323,9 @@ def test_the_verdict_gives_its_reasons() -> None:
 
     assert verdict.reasons == [
         "New Alert (Medium): 90022 Application Error Disclosure, "
-        "GET /api/articles, parameter author",
-        "Warning, Known Alert not reported: 90022, POST /auth/login/",
-        "Warning, Known Alert not reported: 90022, GET /api/articles, parameter tag",
+        "Backend: GET /api/articles, parameter author",
+        "Warning, Known Alert not reported: 90022, Backend: POST /auth/login/",
+        "Warning, Known Alert not reported: 90022, Backend: GET /api/articles, parameter tag",
     ]
 
 
@@ -262,3 +341,73 @@ def test_an_alert_reported_with_two_risks_counts_with_the_higher_one() -> None:
 
     [reason] = judge(report, known=[]).reasons
     assert reason.startswith("New Alert (High)")
+
+
+@pytest.mark.parametrize(
+    ("address", "endpoint"),
+    [
+        ("/", "/"),
+        ("/settings/", "/settings/"),
+        ("/settings", "/settings/"),
+        ("/article/one/", "/article/{slug}/"),
+        ("/editor/one/", "/editor/{slug}/"),
+        ("/profile/alice/?page=1&source=global", "/profile/{username}/"),
+        ("/profile/alice/favorites/", "/profile/{username}/favorites/"),
+        ("/robots.txt", "/robots.txt"),
+    ],
+)
+def test_a_frontend_route_is_an_endpoint_pattern(address: str, endpoint: str) -> None:
+    [new] = judge(zap_report(zap_alert(uri=f"http://frontend{address}")), known=[]).new
+
+    assert (new.application, new.endpoint) == ("Frontend", endpoint)
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "endpoint"),
+    [
+        (
+            "/main.25f5b96f427dd8b7bbbe.js",
+            "/main.0c1d2e3f405162738495.js",
+            "/main.{hash}.js",
+        ),
+        ("/css/main.ecca40fe.css", "/css/main.01234567.css", "/css/main.{hash}.css"),
+        # The build also chooses these numbers, so they can change too.
+        ("/748.a591d2404c891b4fcfd1.js", "/21.845eade86bce2dd19c2a.js", "/{number}.{hash}.js"),
+    ],
+    ids=["script", "style sheet", "numbered script"],
+)
+def test_a_file_with_a_hash_in_its_name_is_the_same_after_a_rebuild(
+    before: str, after: str, endpoint: str
+) -> None:
+    report = zap_report(*(zap_alert(uri=f"http://frontend{file}") for file in (before, after)))
+
+    assert [alert.endpoint for alert in judge(report, known=[]).new] == [endpoint]
+
+
+def test_a_known_alert_of_one_script_does_not_cover_another() -> None:
+    known = {
+        "application": "Frontend",
+        "rule": 10003,
+        "reason": "Checked",
+        "alerts": [{"method": "GET", "endpoint": "/main.{hash}.js"}],
+    }
+    report = zap_report(
+        *(
+            zap_alert(rule="10003", method="GET", uri=f"http://frontend{file}")
+            for file in ("/main.25f5b96f427dd8b7bbbe.js", "/748.a591d2404c891b4fcfd1.js")
+        )
+    )
+
+    assert [alert.endpoint for alert in judge(report, [known]).new] == ["/{number}.{hash}.js"]
+
+
+def test_a_known_alert_of_one_application_does_not_cover_the_other() -> None:
+    known = KNOWN | {"alerts": [{"method": "GET", "endpoint": "/robots.txt"}]}
+    report = zap_report(
+        *(
+            zap_alert(method="GET", uri=f"http://{host}/robots.txt")
+            for host in ("backend.localhost:8003", "frontend")
+        )
+    )
+
+    assert [alert.application for alert in judge(report, known=[known]).new] == ["Frontend"]

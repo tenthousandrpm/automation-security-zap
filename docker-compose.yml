@@ -20,13 +20,20 @@ services:
       dockerfile: ../docker/backend/Dockerfile
       additional_contexts:
         image-files: ./docker/backend
-    networks: [published, data, scan]
+    networks:
+      published:
+      data:
+      scan:
+        # Browsers resolve every name under `localhost` to their own machine. Inside ZAP's network
+        # this alias leads to the Backend, so one API address works in ZAP's browser and in yours.
+        aliases: [backend.localhost]
     ports:
       # Only on this machine, because the Backend is attacked on purpose.
-      - "127.0.0.1:${BACKEND_PORT:-8003}:8000"
+      - "127.0.0.1:${BACKEND_PORT:-8003}:${BACKEND_PORT:-8003}"
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/realworld
-      ALLOWED_HOSTS: backend;localhost;127.0.0.1
+      ALLOWED_HOSTS: backend.localhost;localhost
+      PORT: ${BACKEND_PORT:-8003}
       DEBUG: "false"
     depends_on:
       db:
@@ -36,7 +43,28 @@ services:
         - CMD
         - python
         - -c
-        - import urllib.request; urllib.request.urlopen("http://localhost:8000/api/tags")
+        - import os, urllib.request; urllib.request.urlopen(f"http://localhost:{os.environ['PORT']}/api/tags")
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # The fork's own production image and nginx configuration. Only the API address
+  # is set, and the versions of its base images are fixed (ADR 0002).
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ops/deploy/docker/Dockerfile
+      args:
+        API_URL: http://backend.localhost:${BACKEND_PORT:-8003}/api
+      # Fixed versions for the open tags in the fork's Dockerfile.
+      additional_contexts:
+        node:20-alpine: docker-image://node:20.20.2-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+        nginx:alpine: docker-image://nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+    networks: [published, scan]
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3003}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
       interval: 2s
       timeout: 5s
       retries: 30
@@ -45,19 +73,21 @@ services:
     image: zaproxy/zap-stable:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
     # Only started by the scan commands, not by `make up`.
     profiles: [zap]
-    # The only network it is on has no way out, so it can't contact any host but the Backend.
+    # The only network it is on has no way out, so it can't contact any host but the two
+    # applications.
     networks: [scan]
-    # ZAP fills in variables itself, except in the `delay` job, which would refuse PAUSE.
+    # ZAP fills in variables itself, but not everywhere: not in the `delay` job, for example.
     command:
       - sh
       - -c
       - |
-        sed "s/[$$]{PAUSE}/$$PAUSE/" /zap/plans/quick-scan.yaml > /tmp/plan.yaml
+        sed "s/[$$]{PAUSE}/$$PAUSE/; s/[$$]{BACKEND_PORT}/$$BACKEND_PORT/g" /zap/plans/quick-scan.yaml > /tmp/plan.yaml
         exec zap.sh -cmd -silent -autorun /tmp/plan.yaml
     environment:
       # The test users' password from framework/test_data.py.
       SCAN_PASSWORD: "${SCAN_PASSWORD:-correct-horse-battery}"
       PAUSE: "${PAUSE:-00:00:00}"
+      BACKEND_PORT: "${BACKEND_PORT:-8003}"
     volumes:
       - ./zap:/zap/plans:ro
       - ./results:/zap/wrk

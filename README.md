@@ -4,9 +4,9 @@
 
 Security tests for the [RealWorld](https://github.com/realworld-apps/realworld) application, built around [ZAP](https://www.zaproxy.org/). Findings are reported, not fixed, because the application is only the target.
 
-So far, a quick scan covers the Backend. It only observes traffic and doesn't attack.
+So far, a quick scan covers the Backend and the Frontend. It only observes traffic and doesn't attack.
 
-**A passing run doesn't mean that the Backend is secure.** It means that ZAP reported nothing above Informational that a person hasn't already checked.
+**A passing run doesn't mean that the applications are secure.** It means that ZAP reported nothing above Informational that a person hasn't already checked.
 
 ## Getting started
 
@@ -26,23 +26,24 @@ Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled
 
 | Command       | What it does                                                             |
 | ------------- | ------------------------------------------------------------------------ |
-| `make setup`  | Fetches the Backend and installs dependencies                            |
-| `make up`     | Starts the Backend and waits until it is ready                           |
-| `make down`   | Stops the Backend and deletes its data                                   |
+| `make setup`  | Fetches both applications and installs dependencies                      |
+| `make up`     | Starts both applications and waits until they are ready                  |
+| `make down`   | Stops both applications and deletes their data                           |
 | `make scan`   | Runs the quick scan on fresh test data, and judges its Alerts            |
 | `make report` | Opens ZAP's report of the last scan                                      |
 | `make test`   | Runs the fast tests, which need neither Docker nor ZAP                   |
 | `make lint`   | Checks lint rules, formatting and types                                  |
 | `make format` | Fixes lint problems and formats the code                                 |
 
-The Backend listens on port 8003, on this machine only. To use another port, set `BACKEND_PORT`.
+After `make up`, the Frontend is at <http://localhost:3003> and the Backend at <http://backend.localhost:8003/api>, on this machine only. To use other ports, set `FRONTEND_PORT` and `BACKEND_PORT`.
 
 ## What a scan does
 
-1. It deletes the Backend's data, starts it again, and creates two users with articles and comments through the API.
+1. It deletes the old data, starts both applications, and creates two users with articles and comments through the API.
 2. ZAP logs in as one of them, imports the Backend's API definition and sends a request to every endpoint, as the plan in `zap/quick-scan.yaml` says. ZAP runs on a network with no way out, so it can't contact any other host.
-3. The reach check fails the run if an endpoint that needs a login never gave ZAP a successful response, or if ZAP skipped any endpoint. One can't succeed, because it needs the id of a session that the scan can't know: `DELETE /auth/sessions/{session_id}/`. Otherwise a failed login would look like a clean scan.
-4. The Alert gate compares the Alerts with `known-alerts.yaml`, and fails the run if one isn't listed. Informational Alerts stay in the report, but never fail the run.
+3. ZAP's browser crawls the Frontend's public pages, for at most 3 minutes. It then logs in, saves the settings, publishes an article and comments on it. These steps are fixed, because the Frontend forgets the login when a page is loaded again, as a crawl does.
+4. The reach check fails the run if an endpoint that needs a login never gave ZAP a successful response, or if ZAP skipped any endpoint. One can't succeed, because it needs the id of a session that the scan can't know: `DELETE /auth/sessions/{session_id}/`. It also fails the run if the Frontend's settings and editor forms didn't each send a successful request while logged in. Otherwise a failed login would look like a clean scan.
+5. The Alert gate compares the Alerts with `known-alerts.yaml`, and fails the run if one isn't listed. Informational Alerts stay in the report, but never fail the run.
 
 The results are in `results/`: ZAP's report as `report.html` and `report.json`, and all traffic in `traffic.har`. CI keeps them as the `zap-report` artifact of every run, even a failed one.
 
@@ -57,13 +58,14 @@ make scan PAUSE=00:06:00        # the token expires after 5 minutes, and ZAP log
 
 Each new Alert needs a person to reproduce and judge it:
 
-- **A security problem in the Backend's code or configuration** is a Finding. Report it as an issue labelled [`finding`](https://github.com/tenthousandrpm/automation-security-zap/issues?q=label%3Afinding), with its severity, OWASP Top 10 category, affected version, evidence, effect and steps to repeat it.
+- **A security problem in an application's code or configuration** is a Finding. Report it as an issue labelled [`finding`](https://github.com/tenthousandrpm/automation-security-zap/issues?q=label%3Afinding), with its severity, OWASP Top 10 category, affected version, evidence, effect and steps to repeat it.
 - **Anything else** is a False Alarm. A server error without a security effect is one too, and its reason links to the bug.
 
 Then add an entry to `known-alerts.yaml`, with the number of the `issue` or the `reason` for the False Alarm. The gate rejects an entry with neither, and one with a misspelled key or an endpoint that could never match:
 
 ```yaml
-- rule: 10038 # ZAP's rule number
+- application: Backend # or Frontend
+  rule: 10038 # ZAP's rule number
   name: Content Security Policy (CSP) Header Not Set
   reason: Why this isn't a security problem
   alerts:
@@ -72,12 +74,12 @@ Then add an entry to `known-alerts.yaml`, with the number of the `issue` or the 
     - { method: GET, endpoint: /api/articles, parameter: tag }
 ```
 
-Write the endpoint as the gate prints it. Addresses that differ only in a slug, username or id are one endpoint, and the patterns come from the Backend's API definition. An address that matches none of them is listed as it is.
+Write the endpoint as the gate prints it. Addresses that differ only in a slug, username or id are one endpoint, and the patterns come from the Backend's API definition and the Frontend's list of routes. The Frontend's built files are written without the parts of their names that a build can change, such as `/main.{hash}.js` and `/{number}.{hash}.js`. An address that matches no pattern is listed as it is.
 
 After a full scan, which doesn't exist yet, the gate also warns about Known Alerts that ZAP no longer reports. That doesn't fail the run, because attack scans vary.
 
 ## Further reading
 
-- [Glossary](GLOSSARY.md): what Backend, Alert, Finding, False Alarm and Known Alert mean
+- [Glossary](GLOSSARY.md): what Frontend, Backend, Alert, Finding, False Alarm and Known Alert mean
 - [Fail CI only on new Alerts](docs/adr/0001-fail-ci-only-on-new-alerts.md)
 - [Test each fork as it would be deployed](docs/adr/0002-test-each-fork-as-it-would-be-deployed.md)

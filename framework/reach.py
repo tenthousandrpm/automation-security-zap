@@ -1,5 +1,6 @@
-"""Checks that ZAP reached every endpoint in the Backend's API definition while logged in.
+"""Checks that ZAP reached both applications while logged in.
 
+That is every endpoint in the Backend's API definition, and the Frontend's pages that need a login.
 Without it, a scan whose login failed would look like a scan that found nothing. It reads the
 traffic that ZAP recorded, which includes the API definition that ZAP imported.
 """
@@ -12,10 +13,17 @@ from typing import Any
 
 import httpx
 
-from framework.api_definition import ApiDefinition
+from framework.endpoints import Endpoint, Endpoints, api_definition_from
 
 # The scan can't know a session's id in advance, so this one never succeeds.
 WITHOUT_SUCCESS = "DELETE /auth/sessions/{session_id}/"
+
+# The Frontend's server returns the same file for every page, logged in or not. What proves that
+# ZAP's browser was on a page that needs a login is the request that only its form sends.
+PAGES_THAT_NEED_A_LOGIN = {
+    "/settings/": ("PUT", "/api/user"),
+    "/editor/": ("POST", "/api/articles"),
+}
 
 
 @dataclass(frozen=True)
@@ -28,23 +36,35 @@ class Operation:
         return f"{self.method} {self.path}"
 
 
-def unreached(requests: list[dict[str, Any]]) -> list[str]:
-    """Name each operation that ZAP didn't reach, and why.
+def unreached(requests: list[dict[str, Any]], frontend_router: str) -> list[str]:
+    """Name everything that ZAP didn't reach, and why."""
+    definition = api_definition_from(requests)
+    endpoints = Endpoints(definition, frontend_router)
+    return _unreached_operations(requests, definition, endpoints) + _unreached_pages(
+        requests, endpoints
+    )
+
+
+def _unreached_operations(
+    requests: list[dict[str, Any]], definition: dict[str, Any], endpoints: Endpoints
+) -> list[str]:
+    """The operations in the Backend's API definition.
 
     One that needs a login must have succeeded. Other answers don't prove that the login was
     accepted: the Backend refuses a login with a 401 in some places and a 500 in others.
     """
-    definition = ApiDefinition.from_traffic(requests)
     operations = [
         Operation(method.upper(), path, needs_login="security" in details)
-        for path, methods in definition.paths.items()
+        for path, methods in definition["paths"].items()
         for method, details in methods.items()
     ]
 
     statuses: dict[Operation, list[int]] = {}
     for entry in requests:
         request = entry["request"]
-        endpoint = definition.endpoint_of(request["url"])
+        application, endpoint = endpoints.of(request["url"])
+        if application != "Backend":
+            continue
         for operation in operations:
             if (request["method"], endpoint) == (operation.method, operation.path) and (
                 not operation.needs_login or _sent_a_login(request)
@@ -67,18 +87,41 @@ def unreached(requests: list[dict[str, Any]]) -> list[str]:
     return problems
 
 
+def _unreached_pages(requests: list[dict[str, Any]], endpoints: Endpoints) -> list[str]:
+    """The Frontend's pages that need a login."""
+    sent_by_forms = {
+        (entry["request"]["method"], endpoints.of(entry["request"]["url"]))
+        for entry in requests
+        if endpoints.of(_header(entry["request"], "origin") or "").application == "Frontend"
+        and _sent_a_login(entry["request"])
+        and httpx.codes.is_success(entry["response"]["status"])
+    }
+    return [
+        f"Frontend {page}: its form never sent a successful {method} {path}"
+        for page, (method, path) in PAGES_THAT_NEED_A_LOGIN.items()
+        if (method, Endpoint("Backend", path)) not in sent_by_forms
+    ]
+
+
 def _sent_a_login(request: dict[str, Any]) -> bool:
-    return any(header["name"].lower() == "authorization" for header in request["headers"])
+    return _header(request, "authorization") is not None
 
 
-def main(traffic_file: str) -> int:
+def _header(request: dict[str, Any], name: str) -> str | None:
+    return next((h["value"] for h in request["headers"] if h["name"].lower() == name), None)
+
+
+def main(traffic_file: str, frontend_router_file: str) -> int:
     requests = json.loads(Path(traffic_file).read_text())["log"]["entries"]
-    problems = unreached(requests)
+    problems = unreached(requests, Path(frontend_router_file).read_text())
     if problems:
-        print("Reach check: FAILED. ZAP didn't reach these endpoints while logged in:")
+        print("Reach check: FAILED. ZAP didn't reach these while logged in:")
         print("\n".join(f"  {problem}" for problem in problems))
         return 1
-    print("Reach check: passed. ZAP reached every endpoint in the API definition while logged in.")
+    print(
+        "Reach check: passed. ZAP reached every endpoint of the Backend, and the Frontend's"
+        " pages that need a login."
+    )
     return 0
 
 
