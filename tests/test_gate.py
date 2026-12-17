@@ -160,22 +160,49 @@ def test_a_saved_scan_is_judged_by_endpoint_pattern() -> None:
 
     new = judge(report, known=[]).new
 
-    pages = {"GET /", "GET /article/{slug}/", "GET /profile/{username}/"}
-    files = {"GET /{name}.{hash}.js", "GET /css/{name}.{hash}.css", "GET /favicon.ico"}
+    pages = {
+        "GET /",
+        "GET /404/",
+        "GET /article/{slug}/",
+        "GET /editor/",
+        "GET /editor/{slug}/",
+        "GET /login/",
+        "GET /profile/{username}/",
+        "GET /profile/{username}/favorites/",
+        "GET /register/",
+        "GET /settings/",
+    }
+    files = {
+        "GET /favicon.ico",
+        "GET /main.{hash}.js",
+        "GET /{number}.{hash}.js",
+        "GET /css/main.{hash}.css",
+        "GET /css/{number}.{hash}.css",
+    }
+    preflights = {
+        "OPTIONS /api/articles",
+        "OPTIONS /api/articles/{slug}",
+        "OPTIONS /api/articles/{slug}/comments",
+        "OPTIONS /api/profiles/{username}",
+        "OPTIONS /api/user",
+        "OPTIONS /api/users/login",
+    }
     found: dict[tuple[str, int], set[str]] = {}
     for alert in new:
         found.setdefault((alert.application, alert.rule), set()).add(
             f"{alert.method} {alert.endpoint}"
         )
     assert found == {
-        ("Frontend", 10003): {"GET /{name}.{hash}.js"},
+        ("Frontend", 10003): {"GET /main.{hash}.js"},
         ("Frontend", 10020): pages,
         ("Frontend", 10021): pages | files,
         ("Frontend", 10036): pages | files,
         ("Frontend", 10038): pages,
         ("Frontend", 90003): pages,
         ("Frontend", 120001): {"GET /profile/{username}/"},
-        ("Backend", 10038): {
+        ("Backend", 10038): preflights
+        | {
+            "GET /api/users/login",
             "DELETE /api/articles/{slug}",
             "DELETE /api/articles/{slug}/comments/{comment_id}",
             "DELETE /auth/sessions/{session_id}/",
@@ -184,7 +211,10 @@ def test_a_saved_scan_is_judged_by_endpoint_pattern() -> None:
             "POST /auth/logout/all/",
             "POST /auth/refresh/",
         },
-        ("Backend", 10098): {
+        ("Backend", 10098): preflights
+        | {
+            "POST /api/articles",
+            "POST /api/articles/{slug}/comments",
             "GET /api/articles",
             "GET /api/articles/{slug}",
             "GET /api/articles/{slug}/comments",
@@ -338,11 +368,13 @@ def test_a_frontend_route_is_an_endpoint_pattern(address: str, endpoint: str) ->
         (
             "/main.25f5b96f427dd8b7bbbe.js",
             "/main.0c1d2e3f405162738495.js",
-            "/{name}.{hash}.js",
+            "/main.{hash}.js",
         ),
-        ("/css/main.ecca40fe.css", "/css/main.01234567.css", "/css/{name}.{hash}.css"),
+        ("/css/main.ecca40fe.css", "/css/main.01234567.css", "/css/main.{hash}.css"),
+        # The build also chooses these numbers, so they can change too.
+        ("/748.a591d2404c891b4fcfd1.js", "/21.845eade86bce2dd19c2a.js", "/{number}.{hash}.js"),
     ],
-    ids=["script", "style sheet"],
+    ids=["script", "style sheet", "numbered script"],
 )
 def test_a_file_with_a_hash_in_its_name_is_the_same_after_a_rebuild(
     before: str, after: str, endpoint: str
@@ -350,6 +382,23 @@ def test_a_file_with_a_hash_in_its_name_is_the_same_after_a_rebuild(
     report = zap_report(*(zap_alert(uri=f"http://frontend{file}") for file in (before, after)))
 
     assert [alert.endpoint for alert in judge(report, known=[]).new] == [endpoint]
+
+
+def test_a_known_alert_of_one_script_does_not_cover_another() -> None:
+    known = {
+        "application": "Frontend",
+        "rule": 10003,
+        "reason": "Checked",
+        "alerts": [{"method": "GET", "endpoint": "/main.{hash}.js"}],
+    }
+    report = zap_report(
+        *(
+            zap_alert(rule="10003", method="GET", uri=f"http://frontend{file}")
+            for file in ("/main.25f5b96f427dd8b7bbbe.js", "/748.a591d2404c891b4fcfd1.js")
+        )
+    )
+
+    assert [alert.endpoint for alert in judge(report, [known]).new] == ["/{number}.{hash}.js"]
 
 
 def test_a_known_alert_of_one_application_does_not_cover_the_other() -> None:

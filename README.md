@@ -74,7 +74,7 @@ Then add an entry to `known-alerts.yaml`, with the number of the `issue` or the 
     - { method: GET, endpoint: /api/articles, parameter: tag }
 ```
 
-Write the endpoint as the gate prints it. Addresses that differ only in a slug, username or id are one endpoint, and the patterns come from the Backend's API definition and the Frontend's list of routes. The Frontend's built files are one endpoint per type, such as `/{name}.{hash}.js`, because their names change with every build. An address that matches no pattern is listed as it is.
+Write the endpoint as the gate prints it. Addresses that differ only in a slug, username or id are one endpoint, and the patterns come from the Backend's API definition and the Frontend's list of routes. The Frontend's built files are written without the parts of their names that a build can change, such as `/main.{hash}.js` and `/{number}.{hash}.js`. An address that matches no pattern is listed as it is.
 
 After a full scan, which doesn't exist yet, the gate also warns about Known Alerts that ZAP no longer reports. That doesn't fail the run, because attack scans vary.
 

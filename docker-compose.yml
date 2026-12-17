@@ -48,7 +48,8 @@ services:
       timeout: 5s
       retries: 30
 
-  # The fork's own production image and nginx configuration. Only the API address is set (ADR 0002).
+  # The fork's own production image and nginx configuration. Only the API address
+  # is set, and the versions of its base images are fixed (ADR 0002).
   frontend:
     build:
       context: ./frontend
@@ -75,7 +76,7 @@ services:
     # The only network it is on has no way out, so it can't contact any host but the two
     # applications.
     networks: [scan]
-    # ZAP fills in variables itself, except in the `delay` job, which would refuse PAUSE.
+    # ZAP fills in variables itself, but not everywhere: not in the `delay` job, for example.
     command:
       - sh
       - -c

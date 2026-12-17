@@ -13,12 +13,11 @@ from typing import Any
 
 import httpx
 
-from framework.endpoints import Endpoints, api_definition_from
+from framework.endpoints import Endpoint, Endpoints, api_definition_from
 
 # The scan can't know a session's id in advance, so this one never succeeds.
 WITHOUT_SUCCESS = "DELETE /auth/sessions/{session_id}/"
 
-FRONTEND = "http://frontend"
 # The Frontend's server returns the same file for every page, logged in or not. What proves that
 # ZAP's browser was on a page that needs a login is the request that only its form sends.
 PAGES_THAT_NEED_A_LOGIN = {
@@ -38,13 +37,22 @@ class Operation:
 
 
 def unreached(requests: list[dict[str, Any]], frontend_router: str) -> list[str]:
-    """Name each operation that ZAP didn't reach, and why.
+    """Name everything that ZAP didn't reach, and why."""
+    definition = api_definition_from(requests)
+    endpoints = Endpoints(definition, frontend_router)
+    return _unreached_operations(requests, definition, endpoints) + _unreached_pages(
+        requests, endpoints
+    )
+
+
+def _unreached_operations(
+    requests: list[dict[str, Any]], definition: dict[str, Any], endpoints: Endpoints
+) -> list[str]:
+    """The operations in the Backend's API definition.
 
     One that needs a login must have succeeded. Other answers don't prove that the login was
     accepted: the Backend refuses a login with a 401 in some places and a 500 in others.
     """
-    definition = api_definition_from(requests)
-    endpoints = Endpoints(definition, frontend_router)
     operations = [
         Operation(method.upper(), path, needs_login="security" in details)
         for path, methods in definition["paths"].items()
@@ -76,18 +84,23 @@ def unreached(requests: list[dict[str, Any]], frontend_router: str) -> list[str]
             and not any(httpx.codes.is_success(status) for status in seen)
         ):
             problems.append(f"{operation}: never succeeded, only returned {sorted(set(seen))}")
-
-    for page, (method, path) in PAGES_THAT_NEED_A_LOGIN.items():
-        if not any(
-            entry["request"]["method"] == method
-            and endpoints.of(entry["request"]["url"]) == ("Backend", path)
-            and _header(entry["request"], "origin") == FRONTEND
-            and _sent_a_login(entry["request"])
-            and httpx.codes.is_success(entry["response"]["status"])
-            for entry in requests
-        ):
-            problems.append(f"Frontend {page}: its form never sent a successful {method} {path}")
     return problems
+
+
+def _unreached_pages(requests: list[dict[str, Any]], endpoints: Endpoints) -> list[str]:
+    """The Frontend's pages that need a login."""
+    sent_by_forms = {
+        (entry["request"]["method"], endpoints.of(entry["request"]["url"]))
+        for entry in requests
+        if endpoints.of(_header(entry["request"], "origin") or "").application == "Frontend"
+        and _sent_a_login(entry["request"])
+        and httpx.codes.is_success(entry["response"]["status"])
+    }
+    return [
+        f"Frontend {page}: its form never sent a successful {method} {path}"
+        for page, (method, path) in PAGES_THAT_NEED_A_LOGIN.items()
+        if (method, Endpoint("Backend", path)) not in sent_by_forms
+    ]
 
 
 def _sent_a_login(request: dict[str, Any]) -> bool:

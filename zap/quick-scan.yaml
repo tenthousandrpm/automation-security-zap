@@ -143,13 +143,43 @@ jobs:
       maxDuration: 3
       numberOfBrowsers: 4
 
-  # Any request as this user makes ZAP log in first, with all the steps listed above.
+  # Any request as this user makes ZAP log in first, with all the steps listed above. One is enough,
+  # because ZAP repeats them for every request.
   - type: requestor
     parameters:
       user: alice-in-a-browser
     requests:
       - url: http://frontend/
         responseCode: 200
+
+  # The crawl can reach other pages in every run. So each kind of page is requested here too, or the
+  # gate could meet a new Alert without any change.
+  - type: requestor
+    requests:
+      - { url: "http://frontend/", responseCode: 200 }
+      - { url: "http://frontend/404/", responseCode: 200 }
+      - { url: "http://frontend/login/", responseCode: 200 }
+      - { url: "http://frontend/register/", responseCode: 200 }
+      - { url: "http://frontend/settings/", responseCode: 200 }
+      - { url: "http://frontend/editor/", responseCode: 200 }
+      - { url: "http://frontend/editor/alice-article-1/", responseCode: 200 }
+      - { url: "http://frontend/article/bob-article-1/", responseCode: 200 }
+      - { url: "http://frontend/profile/bob/", responseCode: 200 }
+      - { url: "http://frontend/profile/bob/favorites/", responseCode: 200 }
+
+  # ZAP doesn't scan the traffic of a login, which here includes the visited pages.
+  - type: script
+    parameters:
+      action: add
+      type: standalone
+      engine: "ECMAScript : Graal.js"
+      name: scan-login-traffic
+      source: /zap/plans/scan-login-traffic.js
+  - type: script
+    parameters:
+      action: run
+      type: standalone
+      name: scan-login-traffic
 
   # `make scan PAUSE=00:06:00` outlasts the token's five minutes, to show that ZAP logs in again.
   - type: delay

@@ -152,10 +152,10 @@ def _alerts(report: dict[str, Any], endpoints: Endpoints) -> list[Alert]:
     alerts = [
         Alert(
             rule=int(alert["pluginid"]),
-            application=endpoints.of(instance["uri"]).application,
+            application=endpoint.application,
             method=instance["method"],
             # The query isn't part of the endpoint: the parameter already names what matters in it.
-            endpoint=endpoints.of(instance["uri"]).path,
+            endpoint=endpoint.path,
             parameter=instance["param"],
             name=alert["name"],
             risk=Risk(int(alert["riskcode"])),
@@ -163,6 +163,7 @@ def _alerts(report: dict[str, Any], endpoints: Endpoints) -> list[Alert]:
         for site in report["site"]
         for alert in site["alerts"]
         for instance in alert["instances"]
+        for endpoint in [endpoints.of(instance["uri"])]
     ]
     # The same problem on two articles is one Alert. If their risks differ, the highest counts.
     return list(dict.fromkeys(sorted(alerts, key=lambda alert: alert.risk or 0, reverse=True)))

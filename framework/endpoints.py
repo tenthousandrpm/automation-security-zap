@@ -15,10 +15,11 @@ import httpx
 # The host names at which ZAP finds the applications.
 APPLICATIONS = {"backend.localhost": "Backend", "frontend": "Frontend"}
 
-PARAMETER = re.compile(r"\\\{\w+\\\}")
-# The Frontend's build puts a hash of the content in the names of its scripts and style sheets. The
-# name before it is left out too, because most are only a number that the build chose.
-HASHED_FILE = re.compile(r"[^/]+\.[0-9a-f]{8,}\.(?=[a-z])")
+PLACEHOLDER = re.compile(r"\\\{\w+\\\}")
+# The Frontend's build puts a hash of the content in the names of its scripts and style sheets. It
+# also chooses the numbers that most of them have for a name, so both can change.
+HASH = re.compile(r"\.[0-9a-f]{8,}\.(?=[a-z])")
+NUMBER = re.compile(r"/\d+(?=\.\{hash\}\.)")
 
 
 class Endpoint(NamedTuple):
@@ -47,7 +48,7 @@ class Endpoints:
             if pattern.fullmatch(address):
                 return Endpoint(application, path)
         if application == "Frontend":
-            address = HASHED_FILE.sub("{name}.{hash}.", address)
+            address = NUMBER.sub("/{number}", HASH.sub(".{hash}.", address))
         return Endpoint(application, address)
 
 
@@ -81,7 +82,7 @@ def _patterns(paths: Any, *, slash_is_optional: bool = False) -> list[tuple[str,
         (
             path,
             re.compile(
-                PARAMETER.sub("[^/]+", re.escape(path)) + ("?" if slash_is_optional else "")
+                PLACEHOLDER.sub("[^/]+", re.escape(path)) + ("?" if slash_is_optional else "")
             ),
         )
         for path in sorted(paths, key=lambda path: path.count("{"))
