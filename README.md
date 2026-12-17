@@ -58,9 +58,9 @@ make scan PAUSE=00:06:00        # the token expires after 5 minutes, and ZAP log
 Each new Alert needs a person to reproduce and judge it:
 
 - **A security problem in the Backend's code or configuration** is a Finding. Report it as an issue labelled [`finding`](https://github.com/tenthousandrpm/automation-security-zap/issues?q=label%3Afinding), with its severity, OWASP Top 10 category, affected version, evidence, effect and steps to repeat it.
-- **Anything else** is a False Alarm.
+- **Anything else** is a False Alarm. A server error without a security effect is one too, and its reason links to the bug.
 
-Then add an entry to `known-alerts.yaml`, with the number of the `issue` or the `reason` for the False Alarm:
+Then add an entry to `known-alerts.yaml`, with the number of the `issue` or the `reason` for the False Alarm. The gate rejects an entry with neither, and one with a misspelled key or an endpoint that could never match:
 
 ```yaml
 - rule: 10038 # ZAP's rule number
@@ -68,8 +68,13 @@ Then add an entry to `known-alerts.yaml`, with the number of the `issue` or the 
   reason: Why this isn't a security problem
   alerts:
     - { method: POST, endpoint: /auth/login/ }
+    - { method: GET, endpoint: "/api/articles/{slug}" }
     - { method: GET, endpoint: /api/articles, parameter: tag }
 ```
+
+Write the endpoint as the gate prints it. Addresses that differ only in a slug, username or id are one endpoint, and the patterns come from the Backend's API definition. An address that matches none of them is listed as it is.
+
+After a full scan, which doesn't exist yet, the gate also warns about Known Alerts that ZAP no longer reports. That doesn't fail the run, because attack scans vary.
 
 ## Further reading
 

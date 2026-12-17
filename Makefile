@@ -31,7 +31,7 @@ scan: data ## Run the quick scan on fresh test data, and judge its Alerts
 	rm -rf results && mkdir -m 777 results
 	docker compose run --rm zap || { uv run python -m framework.reach results/traffic.har; exit 1; }
 	uv run python -m framework.reach results/traffic.har
-	uv run python -m framework.gate results/report.json known-alerts.yaml
+	uv run python -m framework.gate results/report.json results/traffic.har known-alerts.yaml
 
 report: ## Open ZAP's report of the last scan
 	uv run python -m webbrowser "file://$(CURDIR)/results/report.html"
