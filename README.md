@@ -41,7 +41,7 @@ The Backend listens on port 8003, on this machine only. To use another port, set
 
 1. It deletes the Backend's data, starts it again, and creates two users with articles and comments through the API.
 2. ZAP logs in as one of them, imports the Backend's API definition and sends a request to every endpoint, as the plan in `zap/quick-scan.yaml` says. ZAP runs on a network with no way out, so it can't contact any other host.
-3. The reach check fails the run if ZAP didn't reach every endpoint while logged in. Otherwise a failed login would look like a clean scan.
+3. The reach check fails the run if an endpoint that needs a login never gave ZAP a successful response, or if ZAP skipped any endpoint. One can't succeed, because it needs the id of a session that the scan can't know: `DELETE /auth/sessions/{session_id}/`. Otherwise a failed login would look like a clean scan.
 4. The Alert gate compares the Alerts with `known-alerts.yaml`, and fails the run if one isn't listed. Informational Alerts stay in the report, but never fail the run.
 
 The results are in `results/`: ZAP's report as `report.html` and `report.json`, and all traffic in `traffic.har`. CI keeps them as the `zap-report` artifact of every run, even a failed one.

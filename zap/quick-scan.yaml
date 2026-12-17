@@ -96,6 +96,10 @@ jobs:
     requests:
       - url: http://backend:8000/api/user
         responseCode: 200
+      # Last, because it ends the login. The import only sends it after `/auth/logout/`, when it fails.
+      - url: http://backend:8000/auth/logout/all/
+        method: POST
+        responseCode: 200
 
   - type: passiveScan-wait
 

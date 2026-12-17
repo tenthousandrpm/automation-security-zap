@@ -13,8 +13,10 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-UNAUTHORIZED = 401
-OK = 200
+import httpx
+
+# The scan can't know a session's id in advance, so this one never succeeds.
+WITHOUT_SUCCESS = "DELETE /auth/sessions/{session_id}/"
 
 
 @dataclass(frozen=True)
@@ -28,7 +30,11 @@ class Operation:
 
 
 def unreached(requests: list[dict[str, Any]]) -> list[str]:
-    """Name each operation that ZAP didn't reach, and why."""
+    """Name each operation that ZAP didn't reach, and why.
+
+    One that needs a login must have succeeded. Other answers don't prove that the login was
+    accepted: the Backend refuses a login with a 401 in some places and a 500 in others.
+    """
     operations = [
         Operation(method.upper(), path, needs_login="security" in details)
         for path, methods in _api_definition(requests)["paths"].items()
@@ -53,8 +59,12 @@ def unreached(requests: list[dict[str, Any]]) -> list[str]:
             problems.append(
                 f"{operation}: no {'logged-in ' if operation.needs_login else ''}request"
             )
-        elif operation.needs_login and all(status == UNAUTHORIZED for status in seen):
-            problems.append(f"{operation}: the login was refused")
+        elif (
+            operation.needs_login
+            and str(operation) != WITHOUT_SUCCESS
+            and not any(httpx.codes.is_success(status) for status in seen)
+        ):
+            problems.append(f"{operation}: never succeeded, only returned {sorted(set(seen))}")
     return problems
 
 
@@ -62,7 +72,7 @@ def _api_definition(requests: list[dict[str, Any]]) -> dict[str, Any]:
     for entry in requests:
         if (
             urlsplit(entry["request"]["url"]).path == "/openapi.json"
-            and entry["response"]["status"] == OK
+            and entry["response"]["status"] == httpx.codes.OK
         ):
             content = entry["response"]["content"]
             text = content["text"]
