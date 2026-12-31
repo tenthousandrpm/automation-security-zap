@@ -30,7 +30,7 @@ The results belong to these versions, last checked on 31 December 2026:
 
 **The suite's own security tests found the other two** (#20 and #21), including the most serious one. ZAP can't judge these: a forged token gets an ordinary, successful response, and only someone who knows whose account it is can tell that it's wrong. The tests also confirm #13.
 
-They found no problem in what else they check: access to other users' articles, comments and sessions, endpoints without a login, extra fields, expired, tampered and unsigned tokens, logout, and scripts in what users write.
+In the cases they cover, they found no problem in what else they check: access to other users' articles, comments and sessions, endpoints without a login, extra fields, expired, tampered and unsigned tokens, logout, and scripts in what users write.
 
 ### How far to trust them
 
@@ -43,6 +43,7 @@ These aren't covered:
 - Analysis of the source code
 - How a real deployment is set up, such as HTTPS. Both applications run [as they would be deployed](docs/adr/0002-test-each-fork-as-it-would-be-deployed.md), but on one machine and over plain HTTP
 - Some inputs that the attack [leaves out](#what-the-full-scan-adds)
+- Scripts in an article that its author opens in the editor
 
 The results also have limits. A second problem with the same ZAP rule, method, endpoint and parameter as a Known Alert [isn't noticed](docs/adr/0001-fail-ci-only-on-new-alerts.md). Informational Alerts stay in ZAP's report, but nobody has to check them. Attack scans vary a little between runs.
 
@@ -66,7 +67,7 @@ make security
 make report
 ```
 
-`make quick-scan` and `make security` take about two minutes each, and longer the first time, when Docker downloads and builds the images. Both should pass. The three tests that expose Findings are counted as `xfailed`, which means that they failed as expected.
+`make quick-scan` and `make security` take about two minutes each, and longer the first time, when Docker downloads and builds the images. Both should pass. Tests that [expose Findings](#what-the-security-tests-check) are counted as `xfailed`, which means that they failed as expected.
 
 If the browser doesn't start on Linux, it may lack system libraries. `uv run playwright install-deps chromium` installs them.
 
@@ -88,7 +89,7 @@ Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled
 | `make lint`       | Checks lint rules, formatting and types                               |
 | `make format`     | Fixes lint problems and formats the code                              |
 
-`make help` lists them too. CI runs the fast tests, the quick scan and the security tests on every pull request, and the full scan every week and on demand.
+`make help` lists them too. CI runs `make lint`, `make test`, `make quick-scan` and `make security` on every pull request.
 
 After `make up`, the Frontend is at <http://localhost:3003> and the Backend at <http://backend.localhost:8003/api>, on this machine only. After `make data`, you can log in as `alice@example.com` or `bob@example.com` with the password `correct-horse-battery`. To use other ports, set `FRONTEND_PORT`, `BACKEND_PORT` and, for the security tests, `ZAP_PORT`.
 
