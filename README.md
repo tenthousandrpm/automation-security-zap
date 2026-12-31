@@ -63,8 +63,11 @@ The tests in `security/` state what a secure application should do, whatever the
 - **Access between users**: a user can't edit or delete another user's article, delete another user's comment, or end another user's session. The author of an article can delete any comment on it.
 - **Login**: every endpoint refuses a request without a token, except those meant for everyone. The list of endpoints is compared with the Backend's API definition, so a new one can't be missed.
 - **Extra fields**: sending `is_staff` and `is_superuser` when registering or updating a user gives no access to Django's admin pages. The API doesn't show these fields. HTTP can't show whether `is_superuser` alone was stored, because it has no effect without `is_staff`.
+- **Login tokens**: the Backend accepts only tokens it issued, and only while they should be valid. Expired, tampered and unsigned tokens are refused, a token stops working after logout, a token can't be forged for another user with the key committed in the fork, and a login from before a password change stops working. The forged tokens are built from the committed key with the standard library alone, so no five-minute wait or stolen session is needed.
 
 Where a request must be refused, the test also checks that nothing changed. Each test creates its own users and content.
+
+Two of the login-token tests expose Findings and are expected failures linked to their issues: forging a token for another user ([#20](https://github.com/tenthousandrpm/automation-security-zap/issues/20)) and a login surviving a password change ([#21](https://github.com/tenthousandrpm/automation-security-zap/issues/21)).
 
 `make security` starts both applications without data and runs the tests on your machine. Their requests go through ZAP, which observes them. The Alert gate then judges ZAP's Alerts, even if a test failed. The results are in `results/security-tests/`, and in CI's `security-tests-report` artifact.
 
