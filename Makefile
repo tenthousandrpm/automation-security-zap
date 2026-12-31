@@ -26,7 +26,7 @@ down: ## Stop both applications and delete their data
 	docker compose --profile zap down --volumes --remove-orphans
 
 # Other tools may have changed the data since the last scan, so each scan starts from nothing.
-data: down up
+data: down up ## Start both applications again with only the test data
 	uv run python -m framework.test_data
 
 # Runs a plan of `zap/` and checks that ZAP was logged in: $(call run-plan,<plan>,<routes if no attack>).

@@ -2,11 +2,57 @@
 
 [![Checks](https://github.com/tenthousandrpm/automation-security-zap/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/tenthousandrpm/automation-security-zap/actions/workflows/checks.yml?query=branch%3Amain)
 
-Security tests for the [RealWorld](https://github.com/realworld-apps/realworld) application, built around [ZAP](https://www.zaproxy.org/). Findings are reported, not fixed, because the application is only the target.
+Security tests for the [RealWorld](https://github.com/realworld-apps/realworld) application, a blogging site, built around [ZAP](https://www.zaproxy.org/). They look for security problems in its [React Frontend](https://github.com/tenthousandrpm/realworld-react-fsd) and its [Django Backend](https://github.com/tenthousandrpm/realworld-django-ninja).
 
-A quick scan covers the Backend and the Frontend on every pull request. It only observes traffic and doesn't attack. A full scan adds real attacks, every week and on demand. Security tests check what a scanner can't judge, such as whether one user can change what belongs to another.
+## Results
 
-**A passing run doesn't mean that the applications are secure.** It means that ZAP reported nothing above Informational that a person hasn't already checked, and that the security tests found nothing new.
+**Five Findings, one of them High: anyone with an account can take over every other account.**
+
+| Finding                                                                                                                                                        | Severity | OWASP Top 10:2025                                       | Found by                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------- | ------------------------ |
+| [#20 Any registered user can forge a login token for any other user](https://github.com/tenthousandrpm/automation-security-zap/issues/20)                      | High     | A07 Authentication Failures, A04 Cryptographic Failures | Security tests           |
+| [#13 A script on the Frontend's pages can read the login token and take over the account](https://github.com/tenthousandrpm/automation-security-zap/issues/13) | Medium   | A01 Broken Access Control                               | ZAP, confirmed by a test |
+| [#21 Changing a password does not end existing logins](https://github.com/tenthousandrpm/automation-security-zap/issues/21)                                    | Medium   | A07 Authentication Failures                             | Security tests           |
+| [#12 The Frontend's web server sends no security headers and shows its version](https://github.com/tenthousandrpm/automation-security-zap/issues/12)           | Low      | A02 Security Misconfiguration                           | ZAP                      |
+| [#14 The Frontend ships an outdated axios with known vulnerabilities](https://github.com/tenthousandrpm/automation-security-zap/issues/14)                     | Low      | A03 Software Supply Chain Failures                      | ZAP                      |
+
+Each issue holds the evidence, the effect and the steps to repeat it. A person sets the severity, which can differ from ZAP's: ZAP rates the outdated axios High, but no way to use its vulnerabilities here was found. Findings are reported, not fixed, because the applications are only targets.
+
+The results belong to these versions, last checked on 31 December 2026:
+
+- **Frontend**: `realworld-react-fsd` at [`c2aeb8a`](https://github.com/tenthousandrpm/realworld-react-fsd/tree/c2aeb8a85db02b89d948817f4aee974228f64ec1)
+- **Backend**: `realworld-django-ninja` at [`576276f`](https://github.com/tenthousandrpm/realworld-django-ninja/tree/576276fe0d2a76351b7c83e400d657373807310e)
+- **ZAP**: 2.17.0
+
+### What ZAP found, and what the security tests added
+
+**ZAP found three of the five** (#12, #13 and #14), all by only observing traffic. Its attacks on both applications led to no further Finding. Its other Alerts above Informational were judged to be False Alarms, each with its reason in [`known-alerts.yaml`](known-alerts.yaml).
+
+**The suite's own security tests found the other two** (#20 and #21), including the most serious one. ZAP can't judge these: a forged token gets an ordinary, successful response, and only someone who knows whose account it is can tell that it's wrong. The tests also confirm #13.
+
+In the cases they cover, they found no problem in what else they check: access to other users' articles, comments and sessions, endpoints without a login, extra fields, expired, tampered and unsigned tokens, logout, and scripts in what users write.
+
+### How far to trust them
+
+**A passing run means that nothing new was found, not that the applications are secure.** The Findings above are still there when a run passes, because they are already known.
+
+These aren't covered:
+
+- Password guessing and denial of service
+- A check of all dependencies for known vulnerabilities. ZAP only recognises some JavaScript libraries in the Frontend's built files, such as axios
+- Analysis of the source code
+- How a real deployment is set up, such as HTTPS. Both applications run [as they would be deployed](docs/adr/0002-test-each-fork-as-it-would-be-deployed.md), but on one machine and over plain HTTP
+- Some inputs that the attack [leaves out](#what-the-full-scan-adds)
+- Scripts in an article that its author opens in the editor
+
+The results also have limits. A second problem with the same ZAP rule, method, endpoint and parameter as a Known Alert [isn't noticed](docs/adr/0001-fail-ci-only-on-new-alerts.md). Informational Alerts stay in ZAP's report, but nobody has to check them. Attack scans vary a little between runs.
+
+## Only for the local applications
+
+> [!WARNING]
+> This suite attacks the applications it runs against: it sends injection attacks, forges logins, and changes and deletes data. It is only meant for the two local applications that it starts itself. Never point it at anything else, and never at a system you have no permission to attack.
+
+Both applications have known security problems, so they are only reachable from your own machine. ZAP runs on networks with no way out, so its attacks can't reach any other host.
 
 ## Getting started
 
@@ -21,6 +67,10 @@ make security
 make report
 ```
 
+`make quick-scan` and `make security` take about two minutes each, and longer the first time, when Docker downloads and builds the images. Both should pass. Tests that [expose Findings](#what-the-security-tests-check) are counted as `xfailed`, which means that they failed as expected.
+
+If the browser doesn't start on Linux, it may lack system libraries. `uv run playwright install-deps chromium` installs them.
+
 Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled frontends, which aren't needed.
 
 ## Commands
@@ -30,6 +80,7 @@ Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled
 | `make setup`      | Fetches both applications, and installs dependencies and a browser    |
 | `make up`         | Starts both applications and waits until they are ready               |
 | `make down`       | Stops both applications and deletes their data                        |
+| `make data`       | Starts both applications again with only the test data                |
 | `make quick-scan` | Observes both applications without attacking, and judges ZAP's Alerts |
 | `make scan`       | Runs the quick scan and then attacks, in about 7 minutes              |
 | `make security`   | Runs the security tests through ZAP, and judges its Alerts            |
@@ -38,7 +89,9 @@ Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled
 | `make lint`       | Checks lint rules, formatting and types                               |
 | `make format`     | Fixes lint problems and formats the code                              |
 
-After `make up`, the Frontend is at <http://localhost:3003> and the Backend at <http://backend.localhost:8003/api>, on this machine only. To use other ports, set `FRONTEND_PORT`, `BACKEND_PORT` and, for the security tests, `ZAP_PORT`.
+`make help` lists them too. CI runs `make lint`, `make test`, `make quick-scan` and `make security` on every pull request.
+
+After `make up`, the Frontend is at <http://localhost:3003> and the Backend at <http://backend.localhost:8003/api>, on this machine only. After `make data`, you can log in as `alice@example.com` or `bob@example.com` with the password `correct-horse-battery`. To use other ports, set `FRONTEND_PORT`, `BACKEND_PORT` and, for the security tests, `ZAP_PORT`.
 
 ## What the quick scan does
 
@@ -97,14 +150,14 @@ from framework.findings import finding
 def test_a_user_cannot_do_something(register: Register) -> None:
 ```
 
-## When the gate fails
+## How an Alert becomes a Finding or a False Alarm
 
-Each new Alert needs a person to reproduce and judge it:
+ZAP's Alerts prove nothing by themselves. The Alert gate fails the run on each new one above Informational, and a person then reproduces and judges it:
 
 - **A security problem in an application's code or configuration** is a Finding. Report it as an issue labelled [`finding`](https://github.com/tenthousandrpm/automation-security-zap/issues?q=label%3Afinding), with its severity, OWASP Top 10 category, affected version, evidence, effect and steps to repeat it.
-- **Anything else** is a False Alarm. A server error without a security effect is one too, and its reason links to the bug.
+- **Anything else** is a False Alarm, including a problem that only this repository's setup causes. A server error without a security effect is one too, and its reason links to the bug.
 
-Then add an entry to `known-alerts.yaml`, with the number of the `issue` or the `reason` for the False Alarm. The gate rejects an entry with neither, and one with a misspelled key or an endpoint that could never match:
+To list it, add an entry to [`known-alerts.yaml`](known-alerts.yaml), with the number of the `issue` or the `reason` for the False Alarm. It is then a Known Alert, and no longer fails the run. The gate rejects an entry with neither, and one with a misspelled key or an endpoint that could never match:
 
 ```yaml
 - application: Backend # or Frontend
@@ -124,3 +177,10 @@ Write the endpoint as the gate prints it. Addresses that differ only in a slug, 
 - [Glossary](GLOSSARY.md): what Frontend, Backend, Alert, Finding, False Alarm and Known Alert mean
 - [Fail CI only on new Alerts](docs/adr/0001-fail-ci-only-on-new-alerts.md)
 - [Test each fork as it would be deployed](docs/adr/0002-test-each-fork-as-it-would-be-deployed.md)
+
+These sibling repositories test the same RealWorld application in other ways:
+
+- [automation-api-pytest](https://github.com/tenthousandrpm/automation-api-pytest): whether the Backend follows the RealWorld API
+- [automation-contract-pact](https://github.com/tenthousandrpm/automation-contract-pact): whether the Frontend and the Backend can work together
+- [automation-performance-k6](https://github.com/tenthousandrpm/automation-performance-k6): how much load the Backend can take
+- [automation-ui-playwright-typescript](https://github.com/tenthousandrpm/automation-ui-playwright-typescript): whether the main user journeys work in a browser
