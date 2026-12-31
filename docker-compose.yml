@@ -76,14 +76,17 @@ services:
     # The only network it is on has no way out, so it can't contact any host but the two
     # applications.
     networks: [scan]
+    # Your own user, so that the results are yours. ZAP can't write to its usual home as another user.
+    user: &your-user "${RUN_AS:-1000:1000}"
     # ZAP fills in variables itself, but not everywhere: not in the `delay` job, for example.
     command:
       - sh
       - -c
       - |
         sed "s/[$$]{PAUSE}/$$PAUSE/; s/[$$]{BACKEND_PORT}/$$BACKEND_PORT/g" "/zap/plans/$$PLAN.yaml" > /tmp/plan.yaml
-        exec zap.sh -cmd -silent -autorun /tmp/plan.yaml
+        exec zap.sh -dir /tmp/zap -cmd -silent -autorun /tmp/plan.yaml
     environment:
+      HOME: /tmp
       PLAN: "${PLAN:-quick-scan}"
       # The test users' password from framework/test_data.py.
       SCAN_PASSWORD: "${SCAN_PASSWORD:-correct-horse-battery}"
@@ -93,16 +96,18 @@ services:
       - ./zap:/zap/plans:ro
       - ./results/${PLAN:-quick-scan}:/zap/wrk
 
-  # ZAP between the security tests and the Backend. The tests run on this machine, which can't reach
-  # a port on an internal network, so this ZAP has a network of its own.
+  # ZAP between the security tests and both applications. The tests can also run on this machine, which
+  # can't reach a port on an internal network, so this ZAP has a network of its own.
   zap-proxy:
     image: *zap-image
     profiles: [zap]
     networks: [scan, proxy]
+    user: *your-user
     ports:
       - "127.0.0.1:${ZAP_PORT:-8093}:8080"
-    command: zap.sh -cmd -silent -host 0.0.0.0 -port 8080 -autorun /zap/plans/security-tests.yaml
+    command: zap.sh -dir /tmp/zap -cmd -silent -host 0.0.0.0 -port 8080 -autorun /zap/plans/security-tests.yaml
     environment:
+      HOME: /tmp
       BACKEND_PORT: "${BACKEND_PORT:-8003}"
     volumes:
       - ./zap:/zap/plans:ro
@@ -112,6 +117,34 @@ services:
       interval: 2s
       timeout: 5s
       retries: 60
+
+  # Creates the test data and judges what ZAP reports.
+  tools:
+    image: &tools-image automation-security-zap-tools
+    build:
+      context: .
+      dockerfile: docker/tools/Dockerfile
+    profiles: [zap]
+    networks: [scan]
+    user: *your-user
+    environment:
+      BACKEND_ADDRESS: http://backend.localhost:${BACKEND_PORT:-8003}
+    volumes:
+      - .:/repo
+
+  # The security tests share only this network with ZAP, so they can't go around it.
+  security-tests:
+    image: *tools-image
+    profiles: [zap]
+    networks: [proxy]
+    user: *your-user
+    # Ends the browser's processes.
+    init: true
+    environment:
+      BACKEND_PORT: "${BACKEND_PORT:-8003}"
+      ZAP_ADDRESS: http://zap-proxy:8080
+    volumes:
+      - .:/repo
 
 networks:
   published:

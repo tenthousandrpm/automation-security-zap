@@ -65,7 +65,7 @@ def visitor() -> Iterator[httpx.Client]:
     with httpx.Client(
         # ZAP finds the Backend by this name on its own network.
         base_url=f"http://backend.localhost:{os.environ['BACKEND_PORT']}",
-        proxy=f"http://localhost:{os.environ['ZAP_PORT']}",
+        proxy=os.environ["ZAP_ADDRESS"],
         timeout=30,
     ) as client:
         yield client

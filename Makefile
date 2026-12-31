@@ -6,38 +6,61 @@ BACKEND_PORT ?= 8003
 FRONTEND_PORT ?= 3003
 ZAP_PORT ?= 8093
 export BACKEND_PORT FRONTEND_PORT ZAP_PORT
+# Containers that write results run as you, so that the results are yours.
+export RUN_AS := $(shell id -u):$(shell id -g)
 # The file in which the Frontend lists its routes.
 ROUTES := frontend/src/shared/router.ts
 
-.PHONY: help setup up down data quick-scan scan security test report test-fast lint format
+# The Python tools and the security tests run in containers. With USE_UV=1 they run on this machine
+# instead, which needs uv and `make setup`.
+ifdef USE_UV
+export BACKEND_ADDRESS := http://localhost:$(BACKEND_PORT)
+export ZAP_ADDRESS := http://localhost:$(ZAP_PORT)
+TOOLS := uv run
+TESTS := uv run
+else
+TOOLS := docker compose run --rm tools
+TESTS := docker compose run --rm security-tests
+endif
+
+.PHONY: help setup tools up down data quick-scan scan security test report test-fast lint format
 
 help: ## Show the available commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
 
-setup: ## Fetch both applications, and install dependencies and a browser
+setup: ## Prepare for development with uv: install dependencies and a browser
 	git submodule update --init backend frontend
 	uv sync
 	uv run playwright install --only-shell chromium
 
-up: ## Start both applications and wait until they are ready
+# Fetches an application only if it is missing, and never touches one that is there.
+backend/.git frontend/.git:
+	git submodule update --init $(@D)
+
+tools:
+ifndef USE_UV
+	docker compose build tools
+endif
+
+up: backend/.git frontend/.git ## Start both applications and wait until they are ready
 	docker compose up --build --detach --wait
 
 down: ## Stop both applications and delete their data
 	docker compose --profile zap down --volumes --remove-orphans
 
 # Other tools may have changed the data since the last scan, so each scan starts from nothing.
-data: down up ## Start both applications again with only the test data
-	uv run python -m framework.test_data
+data: down up tools ## Start both applications again with only the test data
+	$(TOOLS) python -m framework.test_data
 
 # Runs a plan of `zap/` and checks that ZAP was logged in: $(call run-plan,<plan>,<routes if no attack>).
-# ZAP runs as its own user, so anyone may write to the results. ZAP fails if one of the plan's own
-# requests does. The reach check then still runs, because it explains a failed login better.
+# ZAP fails if one of the plan's own requests does. The reach check then still runs, because it
+# explains a failed login better.
 define run-plan
-	mkdir -p results && mkdir -m 777 results/$(1)
-	PLAN=$(1) docker compose run --rm zap || { uv run python -m framework.reach results/$(1)/traffic.har $(2); exit 1; }
-	uv run python -m framework.reach results/$(1)/traffic.har $(2)
+	mkdir -p results/$(1)
+	PLAN=$(1) docker compose run --rm zap || { $(TOOLS) python -m framework.reach results/$(1)/traffic.har $(2); exit 1; }
+	$(TOOLS) python -m framework.reach results/$(1)/traffic.har $(2)
 endef
-GATE := uv run python -m framework.gate results/quick-scan/report.json results/quick-scan/traffic.har $(ROUTES) known-alerts.yaml
+GATE := $(TOOLS) python -m framework.gate results/quick-scan/report.json results/quick-scan/traffic.har $(ROUTES) known-alerts.yaml
 
 # Old results are deleted first, so that a failed scan can't be judged by them.
 quick-scan: data ## Observe both applications without attacking, and judge ZAP's Alerts
@@ -56,14 +79,14 @@ scan: data ## Observe and attack both applications, and judge ZAP's Alerts (abou
 EVIDENCE := --screenshot only-on-failure --tracing retain-on-failure --output results/security-tests/browser
 
 # The gate also judges the Alerts of a run whose tests failed, so that one run shows everything.
-security: down up ## Run the security tests through ZAP, and judge its Alerts
-	rm -rf results/security-tests && mkdir -p results && mkdir -m 777 results/security-tests
+security: down up tools ## Run the security tests through ZAP, and judge its Alerts
+	rm -rf results/security-tests && mkdir -p results/security-tests
 	docker compose up --detach --wait zap-proxy
 	status=0; \
-	uv run pytest security $(EVIDENCE) || status=1; \
+	$(TESTS) pytest security $(EVIDENCE) || status=1; \
 	touch results/security-tests/finished; \
 	test "$$(docker wait $$(docker compose ps --all --quiet zap-proxy))" = 0 || { docker compose logs zap-proxy; status=1; }; \
-	uv run python -m framework.gate results/security-tests/report.json results/security-tests/traffic.har $(ROUTES) known-alerts.yaml || status=1; \
+	$(TOOLS) python -m framework.gate results/security-tests/report.json results/security-tests/traffic.har $(ROUTES) known-alerts.yaml || status=1; \
 	exit $$status
 
 # The security tests also run after a failed scan, so that one run shows everything. Each part deletes
@@ -75,7 +98,8 @@ test: ## Run everything: the quick scan and then the security tests (about 4 min
 	test -z "$$failed" || { echo "Failed:$$failed" >&2; exit 1; }
 
 report: ## Open ZAP's report of the last scan, attack or security tests
-	uv run python -m webbrowser "file://$(CURDIR)/$$(ls -t results/*/report.html | head -1)"
+	@report="$(CURDIR)/$$(ls -t results/*/report.html | head -1)"; \
+	xdg-open "$$report" 2>/dev/null || open "$$report" 2>/dev/null || echo "Open $$report in a browser."
 
 test-fast: ## Run the fast tests, which need neither Docker nor ZAP
 	uv run pytest
