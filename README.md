@@ -66,7 +66,7 @@ make test
 make report
 ```
 
-`make test` runs everything: the quick scan and then the security tests, even if the scan failed. It takes about four minutes, and longer the first time, when Docker downloads and builds the images. It should pass, and otherwise ends by naming the part that failed. Only the [attack of the full scan](#what-the-full-scan-adds) isn't part of it. Tests that [expose Findings](#what-the-security-tests-check) are counted as `xfailed`, which means that they failed as expected.
+`make test` runs everything: the quick scan and then the security tests, even if the scan failed. It takes about four minutes, and longer the first time, when Docker downloads and builds the images. It should pass, and otherwise ends by naming the part that failed. It doesn't include the [attack of the full scan](#what-the-full-scan-adds) or this repository's own fast tests (`make test-fast`). Tests that [expose Findings](#what-the-security-tests-check) are counted as `xfailed`, which means that they failed as expected.
 
 `make report` then opens ZAP's report of the security tests. The quick scan's is `results/quick-scan/report.html`.
 
@@ -91,7 +91,7 @@ Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled
 | `make lint`       | Checks lint rules, formatting and types                               |
 | `make format`     | Fixes lint problems and formats the code                              |
 
-`make help` lists them too. On every pull request, CI runs `make lint`, `make test-fast` and the two parts of `make test`, `make quick-scan` and `make security`, as separate jobs.
+`make help` lists them too. On every pull request, CI runs `make lint` and `make test-fast`, and the two parts of `make test` in separate jobs: `make quick-scan` and `make security`.
 
 After `make up`, the Frontend is at <http://localhost:3003> and the Backend at <http://backend.localhost:8003/api>, on this machine only. After `make data`, you can log in as `alice@example.com` or `bob@example.com` with the password `correct-horse-battery`. To use other ports, set `FRONTEND_PORT`, `BACKEND_PORT` and, for the security tests, `ZAP_PORT`.
 
