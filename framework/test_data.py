@@ -54,5 +54,5 @@ def _post(api: httpx.Client, path: str, headers: dict[str, str], body: dict[str,
 
 
 if __name__ == "__main__":
-    with httpx.Client(base_url=f"http://localhost:{os.environ['BACKEND_PORT']}/api") as client:
+    with httpx.Client(base_url=f"{os.environ['BACKEND_ADDRESS']}/api") as client:
         create(client)

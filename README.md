@@ -56,21 +56,18 @@ Both applications have known security problems, so they are only reachable from 
 
 ## Getting started
 
-You need Git, Make, [uv](https://docs.astral.sh/uv/) and Docker with Docker Compose.
+You need Git, Make and Docker with Docker Compose.
 
 ```bash
 git clone https://github.com/tenthousandrpm/automation-security-zap.git
 cd automation-security-zap
-make setup
 make test
 make report
 ```
 
-`make test` runs everything: the quick scan and then the security tests, even if the scan failed. It takes about four minutes, and longer the first time, when Docker downloads and builds the images. It should pass, and otherwise ends by naming the part that failed. It doesn't include the [attack of the full scan](#what-the-full-scan-adds) or this repository's own fast tests (`make test-fast`). Tests that [expose Findings](#what-the-security-tests-check) are counted as `xfailed`, which means that they failed as expected.
+`make test` runs everything: the quick scan and then the security tests, even if the scan failed. It takes about four minutes, and longer the first time, when it fetches both applications, and Docker downloads and builds the images. It should pass, and otherwise ends by naming the part that failed. It doesn't include the [attack of the full scan](#what-the-full-scan-adds) or this repository's own fast tests (`make test-fast`). Tests that [expose Findings](#what-the-security-tests-check) are counted as `xfailed`, which means that they failed as expected.
 
 `make report` then opens ZAP's report of the security tests. The quick scan's is `results/quick-scan/report.html`.
-
-If the browser doesn't start on Linux, it may lack system libraries. `uv run playwright install-deps chromium` installs them.
 
 Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled frontends, which aren't needed.
 
@@ -78,7 +75,7 @@ Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled
 
 | Command           | What it does                                                          |
 | ----------------- | --------------------------------------------------------------------- |
-| `make setup`      | Fetches both applications, and installs dependencies and a browser    |
+| `make setup`      | Prepares for development with uv: installs dependencies and a browser |
 | `make up`         | Starts both applications and waits until they are ready               |
 | `make down`       | Stops both applications and deletes their data                        |
 | `make data`       | Starts both applications again with only the test data                |
@@ -93,7 +90,22 @@ Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled
 
 `make help` lists them too. On every pull request, CI runs `make lint` and `make test-fast`, and the two parts of `make test` in separate jobs: `make quick-scan` and `make security`.
 
+The scans and the security tests run in containers. The first run also fetches the two applications, and later runs leave those copies as they are. After pulling a change to their versions, run `git submodule update backend frontend`.
+
+The containers that write results run as your own user. With rootless Docker, that user is root inside a container, so add `RUN_AS=0:0` to the scan and test commands.
+
 After `make up`, the Frontend is at <http://localhost:3003> and the Backend at <http://backend.localhost:8003/api>, on this machine only. After `make data`, you can log in as `alice@example.com` or `bob@example.com` with the password `correct-horse-battery`. To use other ports, set `FRONTEND_PORT`, `BACKEND_PORT` and, for the security tests, `ZAP_PORT`.
+
+### Development with uv
+
+`make setup`, `make test-fast`, `make lint` and `make format` need [uv](https://docs.astral.sh/uv/). With `USE_UV=1`, the Python tools and the security tests also run on your machine instead of in a container, for example to debug them:
+
+```bash
+make setup
+make security USE_UV=1
+```
+
+If the browser doesn't start on Linux, it may lack system libraries. `uv run playwright install-deps chromium` installs them.
 
 ## What the quick scan does
 
@@ -141,7 +153,7 @@ Where a request must be refused, the test also checks that nothing changed. Each
 
 Three tests expose Findings and are expected failures linked to their issues: forging a token for another user ([#20](https://github.com/tenthousandrpm/automation-security-zap/issues/20)), a login surviving a password change ([#21](https://github.com/tenthousandrpm/automation-security-zap/issues/21)) and a script reading the login token ([#13](https://github.com/tenthousandrpm/automation-security-zap/issues/13)).
 
-`make security` starts both applications without data and runs the tests on your machine. Their requests, and those of their browser, go through ZAP, which observes them. The Alert gate then judges ZAP's Alerts, even if a test failed. The results are in `results/security-tests/`, and in CI's `security-tests-report` artifact. A failed browser test also leaves a screenshot and a trace in `browser/`, which `uv run playwright show-trace <trace.zip>` replays step by step.
+`make security` starts both applications without data and runs the tests in a container. Their requests, and those of their browser, go through ZAP, which observes them. The container shares a network only with ZAP, so nothing can go around it. The Alert gate then judges ZAP's Alerts, even if a test failed. The results are in `results/security-tests/`, and in CI's `security-tests-report` artifact. A failed browser test also leaves a screenshot and a trace in `browser/`, which `uv run playwright show-trace <trace.zip>` or <https://trace.playwright.dev> replays step by step.
 
 A test that exposes a Finding is marked with the number of its issue. It is then expected to fail, and fails the run once the problem is gone, until the mark is removed:
 

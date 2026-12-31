@@ -119,7 +119,7 @@ def browser_context_args(browser_context_args: dict[str, Any]) -> dict[str, Any]
     return browser_context_args | {
         # ZAP finds the Frontend by this name on its own network.
         "base_url": "http://frontend",
-        "proxy": {"server": f"http://localhost:{os.environ['ZAP_PORT']}"},
+        "proxy": {"server": os.environ["ZAP_ADDRESS"]},
     }
 
 
