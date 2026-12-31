@@ -92,6 +92,8 @@ Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled
 
 The scans and the security tests run in containers. The first run also fetches the two applications, and later runs leave those copies as they are. After pulling a change to their versions, run `git submodule update backend frontend`.
 
+The containers that write results run as your own user. With rootless Docker, that user is root inside a container, so add `RUN_AS=0:0` to the scan and test commands.
+
 After `make up`, the Frontend is at <http://localhost:3003> and the Backend at <http://backend.localhost:8003/api>, on this machine only. After `make data`, you can log in as `alice@example.com` or `bob@example.com` with the password `correct-horse-battery`. To use other ports, set `FRONTEND_PORT`, `BACKEND_PORT` and, for the security tests, `ZAP_PORT`.
 
 ### Development with uv

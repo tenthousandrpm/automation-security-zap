@@ -118,7 +118,7 @@ services:
       timeout: 5s
       retries: 60
 
-  # Creates the test data and judges what ZAP reports.
+  # Creates the test data, and runs the reach check and the Alert gate.
   tools:
     image: &tools-image automation-security-zap-tools
     build:

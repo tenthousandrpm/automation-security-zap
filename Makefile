@@ -14,6 +14,7 @@ ROUTES := frontend/src/shared/router.ts
 # The Python tools and the security tests run in containers. With USE_UV=1 they run on this machine
 # instead, which needs uv and `make setup`.
 ifdef USE_UV
+# Where the test data is created. The security tests find the Backend through ZAP instead.
 export BACKEND_ADDRESS := http://localhost:$(BACKEND_PORT)
 export ZAP_ADDRESS := http://localhost:$(ZAP_PORT)
 TOOLS := uv run
@@ -29,20 +30,20 @@ help: ## Show the available commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
 
 setup: ## Prepare for development with uv: install dependencies and a browser
-	git submodule update --init backend frontend
 	uv sync
 	uv run playwright install --only-shell chromium
 
-# Fetches an application only if it is missing, and never touches one that is there.
-backend/.git frontend/.git:
-	git submodule update --init $(@D)
+# Fetches an application only if it is missing, and never touches one that is there. One of its own
+# files shows that, because Git creates others before a fetch has finished.
+backend/manage.py $(ROUTES):
+	git submodule update --init $(firstword $(subst /, ,$@))
 
 tools:
 ifndef USE_UV
 	docker compose build tools
 endif
 
-up: backend/.git frontend/.git ## Start both applications and wait until they are ready
+up: backend/manage.py $(ROUTES) ## Start both applications and wait until they are ready
 	docker compose up --build --detach --wait
 
 down: ## Stop both applications and delete their data
