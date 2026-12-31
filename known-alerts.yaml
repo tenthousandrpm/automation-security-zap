@@ -45,6 +45,7 @@
     An open API needs this setting.
   alerts:
     - { method: GET, endpoint: /api/articles }
+    - { method: GET, endpoint: /api/articles/feed }
     - { method: GET, endpoint: "/api/articles/{slug}" }
     - { method: GET, endpoint: "/api/articles/{slug}/comments" }
     - { method: GET, endpoint: "/api/profiles/{username}" }
