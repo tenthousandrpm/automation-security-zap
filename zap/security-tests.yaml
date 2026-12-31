@@ -1,0 +1,45 @@
+# ZAP observes the security tests: they send their requests to the Backend through it.
+env:
+  contexts:
+    - name: Backend
+      urls: ["http://backend.localhost:${BACKEND_PORT}"]
+      includePaths: ["http://backend.localhost:${BACKEND_PORT}/.*"]
+  configs:
+    # List every address of an Alert, as in the quick scan.
+    alert.systemicLimit: "0"
+  parameters:
+    failOnError: true
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 0
+      scanOnlyInScope: true
+
+  # The tests run during this job. `make security` creates the file when they have finished. The time
+  # is only a limit, in case that never happens.
+  - type: delay
+    parameters:
+      time: "00:15:00"
+      fileName: /zap/wrk/finished
+
+  - type: passiveScan-wait
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: report.json
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: report.html
+      reportTitle: Traffic of the security tests
+  - type: export
+    parameters:
+      context: Backend
+      type: har
+      source: all
+      fileName: /zap/wrk/traffic.har

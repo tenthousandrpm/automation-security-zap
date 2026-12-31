@@ -70,7 +70,7 @@ services:
       retries: 30
 
   zap:
-    image: zaproxy/zap-stable:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
+    image: &zap-image zaproxy/zap-stable:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
     # Only started by the scan commands, not by `make up`.
     profiles: [zap]
     # The only network it is on has no way out, so it can't contact any host but the two
@@ -90,7 +90,27 @@ services:
       BACKEND_PORT: "${BACKEND_PORT:-8003}"
     volumes:
       - ./zap:/zap/plans:ro
-      - ./results:/zap/wrk
+      - ./results/quick-scan:/zap/wrk
+
+  # ZAP between the security tests and the Backend. The tests run on this machine, which can't reach
+  # a port on an internal network, so this ZAP has a network of its own.
+  zap-proxy:
+    image: *zap-image
+    profiles: [zap]
+    networks: [scan, proxy]
+    ports:
+      - "127.0.0.1:${ZAP_PORT:-8093}:8080"
+    command: zap.sh -cmd -silent -host 0.0.0.0 -port 8080 -autorun /zap/plans/security-tests.yaml
+    environment:
+      BACKEND_PORT: "${BACKEND_PORT:-8003}"
+    volumes:
+      - ./zap:/zap/plans:ro
+      - ./results/security-tests:/zap/wrk
+    healthcheck:
+      test: ["CMD", "curl", "--silent", "--output", "/dev/null", "http://localhost:8080/"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
 
 networks:
   published:
@@ -98,3 +118,8 @@ networks:
     internal: true
   scan:
     internal: true
+  # Its port can be published, but it still has no way out: without this option, no answer from
+  # another host finds its way back.
+  proxy:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"

@@ -4,9 +4,9 @@
 
 Security tests for the [RealWorld](https://github.com/realworld-apps/realworld) application, built around [ZAP](https://www.zaproxy.org/). Findings are reported, not fixed, because the application is only the target.
 
-So far, a quick scan covers the Backend and the Frontend. It only observes traffic and doesn't attack.
+So far, a quick scan covers the Backend and the Frontend. It only observes traffic and doesn't attack. Security tests check what a scanner can't judge, such as whether one user can change what belongs to another.
 
-**A passing run doesn't mean that the applications are secure.** It means that ZAP reported nothing above Informational that a person hasn't already checked.
+**A passing run doesn't mean that the applications are secure.** It means that ZAP reported nothing above Informational that a person hasn't already checked, and that the security tests found nothing new.
 
 ## Getting started
 
@@ -17,6 +17,7 @@ git clone https://github.com/tenthousandrpm/automation-security-zap.git
 cd automation-security-zap
 make setup
 make scan
+make security
 make report
 ```
 
@@ -24,18 +25,19 @@ Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled
 
 ## Commands
 
-| Command       | What it does                                                             |
-| ------------- | ------------------------------------------------------------------------ |
-| `make setup`  | Fetches both applications and installs dependencies                      |
-| `make up`     | Starts both applications and waits until they are ready                  |
-| `make down`   | Stops both applications and deletes their data                           |
-| `make scan`   | Runs the quick scan on fresh test data, and judges its Alerts            |
-| `make report` | Opens ZAP's report of the last scan                                      |
-| `make test`   | Runs the fast tests, which need neither Docker nor ZAP                   |
-| `make lint`   | Checks lint rules, formatting and types                                  |
-| `make format` | Fixes lint problems and formats the code                                 |
+| Command         | What it does                                                           |
+| --------------- | ---------------------------------------------------------------------- |
+| `make setup`    | Fetches both applications and installs dependencies                    |
+| `make up`       | Starts both applications and waits until they are ready                |
+| `make down`     | Stops both applications and deletes their data                         |
+| `make scan`     | Runs the quick scan on fresh test data, and judges its Alerts          |
+| `make security` | Runs the security tests through ZAP, and judges its Alerts             |
+| `make report`   | Opens ZAP's report of the last scan or security tests                  |
+| `make test`     | Runs the fast tests, which need neither Docker nor ZAP                 |
+| `make lint`     | Checks lint rules, formatting and types                                |
+| `make format`   | Fixes lint problems and formats the code                               |
 
-After `make up`, the Frontend is at <http://localhost:3003> and the Backend at <http://backend.localhost:8003/api>, on this machine only. To use other ports, set `FRONTEND_PORT` and `BACKEND_PORT`.
+After `make up`, the Frontend is at <http://localhost:3003> and the Backend at <http://backend.localhost:8003/api>, on this machine only. To use other ports, set `FRONTEND_PORT`, `BACKEND_PORT` and, for the security tests, `ZAP_PORT`.
 
 ## What a scan does
 
@@ -45,13 +47,34 @@ After `make up`, the Frontend is at <http://localhost:3003> and the Backend at <
 4. The reach check fails the run if an endpoint that needs a login never gave ZAP a successful response, or if ZAP skipped any endpoint. One can't succeed, because it needs the id of a session that the scan can't know: `DELETE /auth/sessions/{session_id}/`. It also fails the run if the Frontend's settings and editor forms didn't each send a successful request while logged in. Otherwise a failed login would look like a clean scan.
 5. The Alert gate compares the Alerts with `known-alerts.yaml`, and fails the run if one isn't listed. Informational Alerts stay in the report, but never fail the run.
 
-The results are in `results/`: ZAP's report as `report.html` and `report.json`, and all traffic in `traffic.har`. CI keeps them as the `zap-report` artifact of every run, even a failed one.
+The results are in `results/quick-scan/`: ZAP's report as `report.html` and `report.json`, and all traffic in `traffic.har`. CI keeps them as the `zap-report` artifact of every run, even a failed one.
 
 To see the two safeguards work:
 
 ```bash
 make scan SCAN_PASSWORD=wrong   # the login fails, so the run fails
 make scan PAUSE=00:06:00        # the token expires after 5 minutes, and ZAP logs in again
+```
+
+## What the security tests check
+
+The tests in `security/` state what a secure application should do, whatever the Backend does now:
+
+- **Access between users**: a user can't edit or delete another user's article, delete another user's comment, or end another user's session. The author of an article can delete any comment on it.
+- **Login**: every endpoint refuses a request without a token, except those meant for everyone. The list of endpoints is compared with the Backend's API definition, so a new one can't be missed.
+- **Extra fields**: sending `is_staff` and `is_superuser` when registering or updating a user gives no access to Django's admin pages. The API doesn't show these fields. HTTP can't show whether `is_superuser` alone was stored, because it has no effect without `is_staff`.
+
+Where a request must be refused, the test also checks that nothing changed. Each test creates its own users and content.
+
+`make security` starts both applications without data and runs the tests on your machine. Their requests go through ZAP, which observes them. The Alert gate then judges ZAP's Alerts, even if a test failed. The results are in `results/security-tests/`, and in CI's `security-tests-report` artifact.
+
+A test that exposes a Finding is marked with the number of its issue. It is then expected to fail, and fails the run once the problem is gone, until the mark is removed:
+
+```python
+from framework.findings import finding
+
+@finding(123)
+def test_a_user_cannot_do_something(register: Register) -> None:
 ```
 
 ## When the gate fails
