@@ -61,16 +61,16 @@ make quick-scan PAUSE=00:06:00        # the token expires after 5 minutes, and Z
 
 `make scan` runs the quick scan first and then the attack in `zap/full-scan.yaml`, on the same data. It takes about 7 minutes, and fails if its attacks take longer than about half an hour. CI runs it [every Monday and on demand](https://github.com/tenthousandrpm/automation-security-zap/actions/workflows/full-scan.yml), but not on pull requests.
 
-- **What it attacks**: mostly the Backend, logged in as Alice. ZAP puts attacks into every parameter, JSON field and part of an address: SQL, command and template injection, script injection, path traversal and more. It also provokes errors, to see whether they leak anything. The Frontend's server only returns static files, so its attack is short.
+- **What it attacks**: mostly the Backend, logged in as Alice. ZAP puts attacks into parameters, JSON fields and parts of addresses: SQL, command and template injection, script injection, path traversal and more. It also provokes errors, to see whether they leak anything. The Frontend's server only returns static files, so its attack is short.
 - **Missing headers and cross-origin settings** need no attack. ZAP judges them from the traffic it observes, in both parts.
 - **What it can't reach**: like the quick scan, it runs on a network with no way out.
-- **What it leaves out**: attacks meant for other databases and languages, and the email address and password in `PUT /api/user`. An attack would change them and lock ZAP out. Registration attacks the same two fields.
+- **What it leaves out**: attacks meant for other databases and languages, and the email address and password in `PUT /api/user`. An attack would change them and lock ZAP out. Registration attacks the same two fields. An article's title is only attacked when creating one, because it decides the address. The Backend also isn't checked for script injection in a browser, because its API returns no pages.
 
-Attacks can end a login, so ZAP logs in again whenever the Backend refuses its token. The run fails if one of those logins is refused, because ZAP would otherwise continue logged out without a word. Attacks on the logout endpoints come last.
+Attacks can end a login, so ZAP logs in again whenever the Backend refuses its token. The run fails if one of those logins is refused, because ZAP would otherwise continue logged out without a word. On the Backend, attacks on the logout endpoints come last.
 
 The gate then judges the Alerts of both parts together. It also warns about Known Alerts that ZAP no longer reports. That doesn't fail the run, because attack scans vary. Alerts that don't appear every time are noted in `known-alerts.yaml`.
 
-The attack's results are in `results/full-scan/`, next to those of the quick scan. CI keeps both as the `full-scan-reports` artifact.
+The attack's results are in `results/full-scan/`, next to those of the quick scan. `make report` opens the attack's. CI keeps both as the `full-scan-reports` artifact.
 
 ## What the security tests check
 

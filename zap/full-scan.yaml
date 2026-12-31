@@ -103,12 +103,25 @@ jobs:
       maxScanDurationInMins: 20
     policyDefinition: &backend-rules
       rules:
-        # It opens every address in a browser, which takes minutes. The Backend has no pages.
+        # It opens every address in a browser, which takes minutes, and the API returns no pages.
         - { id: 40026, name: Cross Site Scripting (DOM Based), threshold: "off" }
 
+  # One at a time, because each of these attacks can end the login that another one uses.
+  - type: script
+    parameters:
+      action: add
+      type: httpsender
+      engine: "ECMAScript : Graal.js"
+      name: log-in-after-logout
+      source: /zap/plans/log-in-after-logout.js
+  - type: script
+    parameters:
+      action: enable
+      type: httpsender
+      name: log-in-after-logout
   - type: activeScan-config
     parameters:
-      threadPerHost: 4
+      threadPerHost: 1
     inputVectors:
       urlPath: true
   - type: activeScan
@@ -118,14 +131,6 @@ jobs:
       url: http://backend.localhost:${BACKEND_PORT}/auth/logout
       maxScanDurationInMins: 5
     policyDefinition: *backend-rules
-
-  # Fails the plan if the login doesn't work any more.
-  - type: requestor
-    parameters:
-      user: alice
-    requests:
-      - url: http://backend.localhost:${BACKEND_PORT}/api/user
-        responseCode: 200
 
   - type: activeScan
     parameters:
@@ -152,7 +157,13 @@ jobs:
       source: all
       fileName: /zap/wrk/traffic.har
 
-  # Last, so that the reports are kept even if this fails the plan.
+  # These two checks are last, so that the reports are kept even if one fails the plan.
+  - type: requestor
+    parameters:
+      user: alice
+    requests:
+      - url: http://backend.localhost:${BACKEND_PORT}/api/user
+        responseCode: 200
   - type: script
     parameters:
       action: add

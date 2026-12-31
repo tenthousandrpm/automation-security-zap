@@ -4,8 +4,8 @@ That is every endpoint in the Backend's API definition, and the Frontend's pages
 Without it, a scan whose login failed would look like a scan that found nothing. It reads the
 traffic that ZAP recorded, which includes the API definition that ZAP imported.
 
-ZAP doesn't keep the requests of an attack. What it keeps is every login, so for an attack this
-checks that none was refused.
+ZAP keeps only a few requests of an attack, but every login. So for an attack, this checks that no
+login was refused.
 """
 
 import argparse
@@ -144,14 +144,16 @@ def _header(request: dict[str, Any], name: str) -> str | None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check that a scan was logged in.")
     parser.add_argument("traffic", type=Path, help="ZAP's recorded traffic, as a HAR file")
-    parser.add_argument("frontend_router", type=Path, help="the Frontend's list of routes")
     parser.add_argument(
-        "--attack", action="store_true", help="the traffic is that of the full scan's attack"
+        "frontend_router",
+        type=Path,
+        nargs="?",
+        help="the Frontend's list of routes. Left out for the traffic of an attack",
     )
     args = parser.parse_args()
 
     requests = json.loads(args.traffic.read_text())["log"]["entries"]
-    if args.attack:
+    if args.frontend_router is None:
         problems = refused_logins(requests)
         if problems:
             print(f"Reach check: FAILED. ZAP didn't stay logged in: {'; '.join(problems)}.")

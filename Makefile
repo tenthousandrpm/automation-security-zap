@@ -29,27 +29,27 @@ down: ## Stop both applications and delete their data
 data: down up
 	uv run python -m framework.test_data
 
-# Runs one of the plans in `zap/` and checks that ZAP was logged in: $(call run-plan,<plan>,<option>).
+# Runs a plan of `zap/` and checks that ZAP was logged in: $(call run-plan,<plan>,<routes if no attack>).
 # ZAP runs as its own user, so anyone may write to the results. ZAP fails if one of the plan's own
 # requests does. The reach check then still runs, because it explains a failed login better.
 define run-plan
 	mkdir -p results && mkdir -m 777 results/$(1)
-	PLAN=$(1) docker compose run --rm zap || { uv run python -m framework.reach results/$(1)/traffic.har $(ROUTES) $(2); exit 1; }
-	uv run python -m framework.reach results/$(1)/traffic.har $(ROUTES) $(2)
+	PLAN=$(1) docker compose run --rm zap || { uv run python -m framework.reach results/$(1)/traffic.har $(2); exit 1; }
+	uv run python -m framework.reach results/$(1)/traffic.har $(2)
 endef
 GATE := uv run python -m framework.gate results/quick-scan/report.json results/quick-scan/traffic.har $(ROUTES) known-alerts.yaml
 
 # Old results are deleted first, so that a failed scan can't be judged by them.
 quick-scan: data ## Observe both applications without attacking, and judge ZAP's Alerts
 	rm -rf results/quick-scan
-	$(call run-plan,quick-scan)
+	$(call run-plan,quick-scan,$(ROUTES))
 	$(GATE)
 
 # The quick scan comes first, because most Known Alerts need no attack and only it reports them.
 scan: data ## Observe and attack both applications, and judge ZAP's Alerts (about 7 minutes)
 	rm -rf results/quick-scan results/full-scan
-	$(call run-plan,quick-scan)
-	$(call run-plan,full-scan,--attack)
+	$(call run-plan,quick-scan,$(ROUTES))
+	$(call run-plan,full-scan)
 	$(GATE) --attack-report results/full-scan/report.json
 
 # What a failed browser test leaves behind. A trace replays the test, step by step.
@@ -66,7 +66,7 @@ security: down up ## Run the security tests through ZAP, and judge its Alerts
 	uv run python -m framework.gate results/security-tests/report.json results/security-tests/traffic.har $(ROUTES) known-alerts.yaml || status=1; \
 	exit $$status
 
-report: ## Open ZAP's report of the last scan or security tests
+report: ## Open ZAP's report of the last scan, attack or security tests
 	uv run python -m webbrowser "file://$(CURDIR)/$$(ls -t results/*/report.html | head -1)"
 
 test: ## Run the fast tests, which need neither Docker nor ZAP
