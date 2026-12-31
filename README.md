@@ -27,7 +27,7 @@ Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled
 
 | Command         | What it does                                                           |
 | --------------- | ---------------------------------------------------------------------- |
-| `make setup`    | Fetches both applications and installs dependencies                    |
+| `make setup`    | Fetches both applications, and installs dependencies and a browser     |
 | `make up`       | Starts both applications and waits until they are ready                |
 | `make down`     | Stops both applications and deletes their data                         |
 | `make scan`     | Runs the quick scan on fresh test data, and judges its Alerts          |
@@ -64,12 +64,13 @@ The tests in `security/` state what a secure application should do, whatever the
 - **Login**: every endpoint refuses a request without a token, except those meant for everyone. The list of endpoints is compared with the Backend's API definition, so a new one can't be missed.
 - **Extra fields**: sending `is_staff` and `is_superuser` when registering or updating a user gives no access to Django's admin pages. The API doesn't show these fields. HTTP can't show whether `is_superuser` alone was stored, because it has no effect without `is_staff`.
 - **Login tokens**: the Backend accepts only tokens it issued, and only while they should be valid. Expired, tampered and unsigned tokens are refused, a token stops working after logout, a token can't be forged for another user with the key committed in the fork, and a login from before a password change stops working. The forged tokens are built from the committed key with the standard library alone, so no five-minute wait or stolen session is needed.
+- **Script injection**: a script in an article, a comment, a username, a bio or the address of a profile image doesn't run when another user opens the pages that show it. The tests use a real browser, and one deliberate example shows that they notice a script that does run. Another test checks that a script on the page can't read the login token.
 
 Where a request must be refused, the test also checks that nothing changed. Each test creates its own users and content.
 
-Two of the login-token tests expose Findings and are expected failures linked to their issues: forging a token for another user ([#20](https://github.com/tenthousandrpm/automation-security-zap/issues/20)) and a login surviving a password change ([#21](https://github.com/tenthousandrpm/automation-security-zap/issues/21)).
+Three tests expose Findings and are expected failures linked to their issues: forging a token for another user ([#20](https://github.com/tenthousandrpm/automation-security-zap/issues/20)), a login surviving a password change ([#21](https://github.com/tenthousandrpm/automation-security-zap/issues/21)) and a script reading the login token ([#13](https://github.com/tenthousandrpm/automation-security-zap/issues/13)).
 
-`make security` starts both applications without data and runs the tests on your machine. Their requests go through ZAP, which observes them. The Alert gate then judges ZAP's Alerts, even if a test failed. The results are in `results/security-tests/`, and in CI's `security-tests-report` artifact.
+`make security` starts both applications without data and runs the tests on your machine. Their requests, and those of their browser, go through ZAP, which observes them. The Alert gate then judges ZAP's Alerts, even if a test failed. The results are in `results/security-tests/`, and in CI's `security-tests-report` artifact. A failed browser test also leaves a screenshot and a trace in `browser/`, which `uv run playwright show-trace <trace.zip>` replays step by step.
 
 A test that exposes a Finding is marked with the number of its issue. It is then expected to fail, and fails the run once the problem is gone, until the mark is removed:
 

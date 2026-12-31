@@ -1,9 +1,9 @@
-# ZAP observes the security tests: they send their requests to the Backend through it.
+# ZAP observes the security tests: they and their browser send every request through it.
 env:
   contexts:
-    - name: Backend
-      urls: ["http://backend.localhost:${BACKEND_PORT}"]
-      includePaths: ["http://backend.localhost:${BACKEND_PORT}/.*"]
+    - name: Both applications
+      urls: ["http://backend.localhost:${BACKEND_PORT}", "http://frontend"]
+      includePaths: ["http://backend.localhost:${BACKEND_PORT}/.*", "http://frontend/.*"]
   configs:
     # List every address of an Alert, as in the quick scan.
     alert.systemicLimit: "0"
@@ -39,7 +39,7 @@ jobs:
       reportTitle: Traffic of the security tests
   - type: export
     parameters:
-      context: Backend
+      context: Both applications
       type: har
       source: all
       fileName: /zap/wrk/traffic.har
