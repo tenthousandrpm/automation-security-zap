@@ -12,9 +12,10 @@ from security.conftest import PASSWORD, Register
 
 
 def access(visitor: httpx.Client, token: str) -> httpx.Response:
-    """Read the current user with a bearer token, as any holder of one would. The control for a
+    """Read the current user with a bearer token, as any holder of one would.
 
-    refusal is the same request with a real token: it must succeed, or the refusal proves nothing.
+    The control for a refusal is this same request with a real token: it must succeed, or the
+    refusal proves nothing, because the request itself could have been wrong.
     """
     return visitor.get("/api/user", headers={"Authorization": f"Bearer {token}"})
 
@@ -93,9 +94,11 @@ def test_a_login_from_before_a_password_change_stops_working(
 
     owner.send("PUT", "/api/user", {"user": {"password": f"new-{PASSWORD}"}}).raise_for_status()
 
-    # The new password logs in, so the account and endpoint are fine; only the old login should die.
+    # Control on the same endpoint: a token from a fresh login after the change works, so only the
+    # old login should be refused, not every token.
     new_login = {"user": {"email": owner.email, "password": f"new-{PASSWORD}"}}
-    assert visitor.post("/api/users/login", json=new_login).is_success
+    login = visitor.post("/api/users/login", json=new_login).raise_for_status()
+    assert access(visitor, login.json()["user"]["token"]).is_success
     assert not access(visitor, before).is_success, "the token from before the change still works"
     assert not access(visitor, renewed).is_success, "a token renewed from it still works"
 

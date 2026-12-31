@@ -23,11 +23,11 @@ def claims(token: str) -> dict[str, Any]:
     return decoded
 
 
-def sign(payload: dict[str, Any], key: str = SECRET_KEY) -> str:
-    """A signed HS256 token, by default signed with the committed key."""
+def sign(payload: dict[str, Any]) -> str:
+    """A HS256 token signed with the committed key, which is all an attacker needs."""
     header = _to_base64url(_json({"alg": "HS256", "typ": "JWT"}))
     signing_input = f"{header}.{_to_base64url(_json(payload))}"
-    signature = hmac.new(key.encode(), signing_input.encode(), hashlib.sha256).digest()
+    signature = hmac.new(SECRET_KEY.encode(), signing_input.encode(), hashlib.sha256).digest()
     return f"{signing_input}.{_to_base64url(signature)}"
 
 
