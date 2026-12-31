@@ -81,16 +81,17 @@ services:
       - sh
       - -c
       - |
-        sed "s/[$$]{PAUSE}/$$PAUSE/; s/[$$]{BACKEND_PORT}/$$BACKEND_PORT/g" /zap/plans/quick-scan.yaml > /tmp/plan.yaml
+        sed "s/[$$]{PAUSE}/$$PAUSE/; s/[$$]{BACKEND_PORT}/$$BACKEND_PORT/g" "/zap/plans/$$PLAN.yaml" > /tmp/plan.yaml
         exec zap.sh -cmd -silent -autorun /tmp/plan.yaml
     environment:
+      PLAN: "${PLAN:-quick-scan}"
       # The test users' password from framework/test_data.py.
       SCAN_PASSWORD: "${SCAN_PASSWORD:-correct-horse-battery}"
       PAUSE: "${PAUSE:-00:00:00}"
       BACKEND_PORT: "${BACKEND_PORT:-8003}"
     volumes:
       - ./zap:/zap/plans:ro
-      - ./results/quick-scan:/zap/wrk
+      - ./results/${PLAN:-quick-scan}:/zap/wrk
 
   # ZAP between the security tests and the Backend. The tests run on this machine, which can't reach
   # a port on an internal network, so this ZAP has a network of its own.

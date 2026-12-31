@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-# The steps of `make scan` depend on each other, so they never run in parallel.
+# The steps of a scan depend on each other, so they never run in parallel.
 .NOTPARALLEL:
 
 BACKEND_PORT ?= 8003
@@ -9,10 +9,10 @@ export BACKEND_PORT FRONTEND_PORT ZAP_PORT
 # The file in which the Frontend lists its routes.
 ROUTES := frontend/src/shared/router.ts
 
-.PHONY: help setup up down data scan security report test lint format
+.PHONY: help setup up down data quick-scan scan security report test lint format
 
 help: ## Show the available commands
-	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
 
 setup: ## Fetch both applications, and install dependencies and a browser
 	git submodule update --init backend frontend
@@ -29,14 +29,28 @@ down: ## Stop both applications and delete their data
 data: down up
 	uv run python -m framework.test_data
 
-# ZAP runs as its own user, so anyone may write to the results. Old ones are deleted first, so that
-# a failed scan can't be judged by them. ZAP fails if one of the plan's own requests does. The reach
-# check then still runs, because it explains a failed login better.
-scan: data ## Run the quick scan on fresh test data, and judge its Alerts
-	rm -rf results/quick-scan && mkdir -p results && mkdir -m 777 results/quick-scan
-	docker compose run --rm zap || { uv run python -m framework.reach results/quick-scan/traffic.har $(ROUTES); exit 1; }
-	uv run python -m framework.reach results/quick-scan/traffic.har $(ROUTES)
-	uv run python -m framework.gate results/quick-scan/report.json results/quick-scan/traffic.har $(ROUTES) known-alerts.yaml
+# Runs one of the plans in `zap/` and checks that ZAP was logged in: $(call run-plan,<plan>,<option>).
+# ZAP runs as its own user, so anyone may write to the results. ZAP fails if one of the plan's own
+# requests does. The reach check then still runs, because it explains a failed login better.
+define run-plan
+	mkdir -p results && mkdir -m 777 results/$(1)
+	PLAN=$(1) docker compose run --rm zap || { uv run python -m framework.reach results/$(1)/traffic.har $(ROUTES) $(2); exit 1; }
+	uv run python -m framework.reach results/$(1)/traffic.har $(ROUTES) $(2)
+endef
+GATE := uv run python -m framework.gate results/quick-scan/report.json results/quick-scan/traffic.har $(ROUTES) known-alerts.yaml
+
+# Old results are deleted first, so that a failed scan can't be judged by them.
+quick-scan: data ## Observe both applications without attacking, and judge ZAP's Alerts
+	rm -rf results/quick-scan
+	$(call run-plan,quick-scan)
+	$(GATE)
+
+# The quick scan comes first, because most Known Alerts need no attack and only it reports them.
+scan: data ## Observe and attack both applications, and judge ZAP's Alerts (about 7 minutes)
+	rm -rf results/quick-scan results/full-scan
+	$(call run-plan,quick-scan)
+	$(call run-plan,full-scan,--attack)
+	$(GATE) --attack-report results/full-scan/report.json
 
 # What a failed browser test leaves behind. A trace replays the test, step by step.
 EVIDENCE := --screenshot only-on-failure --tracing retain-on-failure --output results/security-tests/browser

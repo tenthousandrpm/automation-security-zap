@@ -181,7 +181,7 @@ jobs:
       type: standalone
       name: scan-login-traffic
 
-  # `make scan PAUSE=00:06:00` outlasts the token's five minutes, to show that ZAP logs in again.
+  # `make quick-scan PAUSE=00:06:00` outlasts the token's five minutes, to show that ZAP logs in again.
   - type: delay
     parameters:
       time: ${PAUSE}

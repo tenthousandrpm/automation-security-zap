@@ -3,8 +3,12 @@
 That is every endpoint in the Backend's API definition, and the Frontend's pages that need a login.
 Without it, a scan whose login failed would look like a scan that found nothing. It reads the
 traffic that ZAP recorded, which includes the API definition that ZAP imported.
+
+ZAP doesn't keep the requests of an attack. What it keeps is every login, so for an attack this
+checks that none was refused.
 """
 
+import argparse
 import json
 import sys
 from dataclasses import dataclass
@@ -24,6 +28,9 @@ PAGES_THAT_NEED_A_LOGIN = {
     "/settings/": ("PUT", "/api/user"),
     "/editor/": ("POST", "/api/articles"),
 }
+
+# How ZAP marks the requests that it sent to log in, as opposed to its attacks on the same address.
+ZAP_LOGIN = 11
 
 
 @dataclass(frozen=True)
@@ -103,6 +110,29 @@ def _unreached_pages(requests: list[dict[str, Any]], endpoints: Endpoints) -> li
     ]
 
 
+def refused_logins(requests: list[dict[str, Any]]) -> list[str]:
+    """Say when ZAP couldn't log in during an attack.
+
+    ZAP logs in again whenever the Backend refuses its token. If an attack changed the user's
+    password, for example, each of those logins fails, and ZAP continues logged out without a word.
+    """
+    logins = [
+        entry
+        for entry in requests
+        if entry["_zapMessageType"] == ZAP_LOGIN and entry["request"]["method"] == "POST"
+    ]
+    if not logins:
+        return ["ZAP never logged in"]
+    refused = [entry for entry in logins if not httpx.codes.is_success(entry["response"]["status"])]
+    if not refused:
+        return []
+    first = min(refused, key=lambda entry: str(entry["startedDateTime"]))
+    return [
+        f"{len(refused)} of {len(logins)} logins were refused, the first at"
+        f" {first['startedDateTime']} with a {first['response']['status']}"
+    ]
+
+
 def _sent_a_login(request: dict[str, Any]) -> bool:
     return _header(request, "authorization") is not None
 
@@ -111,9 +141,25 @@ def _header(request: dict[str, Any], name: str) -> str | None:
     return next((h["value"] for h in request["headers"] if h["name"].lower() == name), None)
 
 
-def main(traffic_file: str, frontend_router_file: str) -> int:
-    requests = json.loads(Path(traffic_file).read_text())["log"]["entries"]
-    problems = unreached(requests, Path(frontend_router_file).read_text())
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Check that a scan was logged in.")
+    parser.add_argument("traffic", type=Path, help="ZAP's recorded traffic, as a HAR file")
+    parser.add_argument("frontend_router", type=Path, help="the Frontend's list of routes")
+    parser.add_argument(
+        "--attack", action="store_true", help="the traffic is that of the full scan's attack"
+    )
+    args = parser.parse_args()
+
+    requests = json.loads(args.traffic.read_text())["log"]["entries"]
+    if args.attack:
+        problems = refused_logins(requests)
+        if problems:
+            print(f"Reach check: FAILED. ZAP didn't stay logged in: {'; '.join(problems)}.")
+            return 1
+        print("Reach check: passed. ZAP could log in during the whole attack.")
+        return 0
+
+    problems = unreached(requests, args.frontend_router.read_text())
     if problems:
         print("Reach check: FAILED. ZAP didn't reach these while logged in:")
         print("\n".join(f"  {problem}" for problem in problems))
@@ -126,4 +172,4 @@ def main(traffic_file: str, frontend_router_file: str) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:]))
+    sys.exit(main())
