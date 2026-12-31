@@ -29,22 +29,21 @@ class User:
     def read(self, path: str) -> Any:
         return self.send("GET", path).raise_for_status().json()
 
-    def write_article(self) -> str:
-        """Publish an article and return its slug."""
+    def write_article(self, **fields: Any) -> str:
+        """Publish an article, with any of its fields replaced, and return its slug."""
         article = {
             "title": unique("Article"),
             "description": "About the article",
             "body": "The text",
             "tagList": ["testing"],
         }
-        response = self.send("POST", "/api/articles", {"article": article}).raise_for_status()
+        response = self.send("POST", "/api/articles", {"article": article | fields})
+        response.raise_for_status()
         return str(response.json()["article"]["slug"])
 
-    def write_comment(self, slug: str) -> int:
+    def write_comment(self, slug: str, body: str = "A comment") -> int:
         """Comment on an article and return the comment's id."""
-        response = self.send(
-            "POST", f"/api/articles/{slug}/comments", {"comment": {"body": "A comment"}}
-        )
+        response = self.send("POST", f"/api/articles/{slug}/comments", {"comment": {"body": body}})
         return int(response.raise_for_status().json()["comment"]["id"])
 
     def session_id(self) -> str:
@@ -74,13 +73,14 @@ def visitor() -> Iterator[httpx.Client]:
 
 @pytest.fixture
 def register(visitor: httpx.Client) -> Register:
-    """Registers another user on each call, with any extra fields in the request."""
+    """Registers another user on each call, with any field replaced or added."""
 
-    def register(**extra_fields: Any) -> User:
+    def register(**fields: Any) -> User:
         name = unique("user")
         user = {"username": name, "email": f"{name}@example.com", "password": PASSWORD}
-        response = visitor.post("/api/users", json={"user": user | extra_fields})
+        user |= fields
+        response = visitor.post("/api/users", json={"user": user})
         token = response.raise_for_status().json()["user"]["token"]
-        return User(name, user["email"], token, visitor)
+        return User(user["username"], user["email"], token, visitor)
 
     return register

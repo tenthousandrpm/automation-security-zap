@@ -14,9 +14,10 @@ ROUTES := frontend/src/shared/router.ts
 help: ## Show the available commands
 	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
 
-setup: ## Fetch both applications and install dependencies
+setup: ## Fetch both applications, and install dependencies and a browser
 	git submodule update --init backend frontend
 	uv sync
+	uv run playwright install --only-shell chromium
 
 up: ## Start both applications and wait until they are ready
 	docker compose up --build --detach --wait
@@ -37,12 +38,15 @@ scan: data ## Run the quick scan on fresh test data, and judge its Alerts
 	uv run python -m framework.reach results/quick-scan/traffic.har $(ROUTES)
 	uv run python -m framework.gate results/quick-scan/report.json results/quick-scan/traffic.har $(ROUTES) known-alerts.yaml
 
+# What a failed browser test leaves behind. A trace replays the test, step by step.
+EVIDENCE := --screenshot only-on-failure --tracing retain-on-failure --output results/security-tests/browser
+
 # The gate also judges the Alerts of a run whose tests failed, so that one run shows everything.
 security: down up ## Run the security tests through ZAP, and judge its Alerts
 	rm -rf results/security-tests && mkdir -p results && mkdir -m 777 results/security-tests
 	docker compose up --detach --wait zap-proxy
 	status=0; \
-	uv run pytest security || status=1; \
+	uv run pytest security $(EVIDENCE) || status=1; \
 	touch results/security-tests/finished; \
 	test "$$(docker wait $$(docker compose ps --all --quiet zap-proxy))" = 0 || { docker compose logs zap-proxy; status=1; }; \
 	uv run python -m framework.gate results/security-tests/report.json results/security-tests/traffic.har $(ROUTES) known-alerts.yaml || status=1; \
