@@ -4,14 +4,15 @@
 
 BACKEND_PORT ?= 8003
 FRONTEND_PORT ?= 3003
-export BACKEND_PORT FRONTEND_PORT
+ZAP_PORT ?= 8093
+export BACKEND_PORT FRONTEND_PORT ZAP_PORT
 # The file in which the Frontend lists its routes.
 ROUTES := frontend/src/shared/router.ts
 
-.PHONY: help setup up down data scan report test lint format
+.PHONY: help setup up down data scan security report test lint format
 
 help: ## Show the available commands
-	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-7s %s\n", $$1, $$2}'
+	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
 
 setup: ## Fetch both applications and install dependencies
 	git submodule update --init backend frontend
@@ -31,13 +32,24 @@ data: down up
 # a failed scan can't be judged by them. ZAP fails if one of the plan's own requests does. The reach
 # check then still runs, because it explains a failed login better.
 scan: data ## Run the quick scan on fresh test data, and judge its Alerts
-	rm -rf results && mkdir -m 777 results
-	docker compose run --rm zap || { uv run python -m framework.reach results/traffic.har $(ROUTES); exit 1; }
-	uv run python -m framework.reach results/traffic.har $(ROUTES)
-	uv run python -m framework.gate results/report.json results/traffic.har $(ROUTES) known-alerts.yaml
+	rm -rf results/quick-scan && mkdir -p results && mkdir -m 777 results/quick-scan
+	docker compose run --rm zap || { uv run python -m framework.reach results/quick-scan/traffic.har $(ROUTES); exit 1; }
+	uv run python -m framework.reach results/quick-scan/traffic.har $(ROUTES)
+	uv run python -m framework.gate results/quick-scan/report.json results/quick-scan/traffic.har $(ROUTES) known-alerts.yaml
 
-report: ## Open ZAP's report of the last scan
-	uv run python -m webbrowser "file://$(CURDIR)/results/report.html"
+# The gate also judges the Alerts of a run whose tests failed, so that one run shows everything.
+security: down up ## Run the security tests through ZAP, and judge its Alerts
+	rm -rf results/security-tests && mkdir -p results && mkdir -m 777 results/security-tests
+	docker compose up --detach --wait zap-proxy
+	status=0; \
+	uv run pytest security || status=1; \
+	touch results/security-tests/finished; \
+	test "$$(docker wait $$(docker compose ps --all --quiet zap-proxy))" = 0 || { docker compose logs zap-proxy; status=1; }; \
+	uv run python -m framework.gate results/security-tests/report.json results/security-tests/traffic.har $(ROUTES) known-alerts.yaml || status=1; \
+	exit $$status
+
+report: ## Open ZAP's report of the last scan or security tests
+	uv run python -m webbrowser "file://$(CURDIR)/$$(ls -t results/*/report.html | head -1)"
 
 test: ## Run the fast tests, which need neither Docker nor ZAP
 	uv run pytest

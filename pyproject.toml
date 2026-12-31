@@ -28,7 +28,7 @@ select = ["E", "F", "W", "I", "B", "C4", "UP", "SIM", "PT", "PTH", "RUF"]
 [tool.mypy]
 explicit_package_bases = true
 strict = true
-files = ["framework", "tests"]
+files = ["framework", "security", "tests"]
 
 [dependency-groups]
 dev = [
