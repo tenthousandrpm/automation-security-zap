@@ -9,7 +9,7 @@ export BACKEND_PORT FRONTEND_PORT ZAP_PORT
 # The file in which the Frontend lists its routes.
 ROUTES := frontend/src/shared/router.ts
 
-.PHONY: help setup up down data quick-scan scan security report test lint format
+.PHONY: help setup up down data quick-scan scan security test report test-fast lint format
 
 help: ## Show the available commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -66,10 +66,18 @@ security: down up ## Run the security tests through ZAP, and judge its Alerts
 	uv run python -m framework.gate results/security-tests/report.json results/security-tests/traffic.har $(ROUTES) known-alerts.yaml || status=1; \
 	exit $$status
 
+# The security tests also run after a failed scan, so that one run shows everything. Each part deletes
+# the data of the one before, so they are separate runs of make.
+test: ## Run everything: the quick scan and then the security tests (about 4 minutes)
+	@failed=; \
+	$(MAKE) quick-scan || failed="$$failed quick-scan"; \
+	$(MAKE) security || failed="$$failed security"; \
+	test -z "$$failed" || { echo "Failed:$$failed" >&2; exit 1; }
+
 report: ## Open ZAP's report of the last scan, attack or security tests
 	uv run python -m webbrowser "file://$(CURDIR)/$$(ls -t results/*/report.html | head -1)"
 
-test: ## Run the fast tests, which need neither Docker nor ZAP
+test-fast: ## Run the fast tests, which need neither Docker nor ZAP
 	uv run pytest
 
 lint: ## Check lint rules, formatting and types
