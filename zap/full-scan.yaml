@@ -1,0 +1,178 @@
+# The attack of the full scan: ZAP sends real attacks to both applications. `make scan` runs it after
+# the quick scan, which has already used every page and endpoint in the ordinary way. It has a ZAP of
+# its own, so that it attacks only the requests listed here. The users, articles and comments named
+# here are created by framework/test_data.py.
+env:
+  contexts:
+    - name: Backend
+      urls: ["http://backend.localhost:${BACKEND_PORT}"]
+      includePaths: ["http://backend.localhost:${BACKEND_PORT}/.*"]
+      # The same login as in the quick scan.
+      authentication:
+        method: json
+        parameters:
+          loginPageUrl: http://backend.localhost:${BACKEND_PORT}/api/users/login
+          loginRequestUrl: http://backend.localhost:${BACKEND_PORT}/api/users/login
+          loginRequestBody: '{"user":{"email":"{%username%}","password":"{%password%}"}}'
+        verification:
+          method: response
+          loggedOutRegex: '\Q"token": ["is missing"]\E'
+      sessionManagement:
+        method: headers
+        parameters:
+          Authorization: "Bearer {%json:user.token%}"
+      # Attacks meant for other databases and languages can't work, and would take most of the time.
+      technology:
+        include: [PostgreSQL, Python, Linux]
+      users:
+        - name: alice
+          credentials:
+            username: alice@example.com
+            password: ${SCAN_PASSWORD}
+    - name: Frontend
+      urls: ["http://frontend"]
+      includePaths: ["http://frontend/.*"]
+      technology:
+        include: [JavaScript, Linux]
+  configs:
+    # These are explained in the quick scan.
+    alert.systemicLimit: "0"
+    formhandler.fields.field(0).fieldId: slug
+    formhandler.fields.field(0).value: bob-article-1
+    formhandler.fields.field(4).fieldId: username
+    formhandler.fields.field(4).value: bob
+    formhandler.fields.field(5).fieldId: comment_id
+    # Bob's comment on that article. Alice may not delete it, so it outlasts the attack.
+    formhandler.fields.field(5).value: "8"
+  parameters:
+    failOnError: true
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 0
+      scanOnlyInScope: true
+
+  - type: openapi
+    parameters:
+      apiUrl: http://backend.localhost:${BACKEND_PORT}/openapi.json
+      targetUrl: http://backend.localhost:${BACKEND_PORT}
+      context: Backend
+      user: alice
+
+  # The import sends invalid JSON to both PUT endpoints, which ZAP can't attack. These can be. The
+  # email address and password are left out on purpose: an attack would change them, and ZAP couldn't
+  # log in any more. Registration attacks both fields. The article's title is left out too, because
+  # it decides the address. Creating an article attacks it.
+  - type: requestor
+    parameters:
+      user: alice
+    requests:
+      - url: http://backend.localhost:${BACKEND_PORT}/api/user
+        method: PUT
+        headers: ["Content-Type: application/json"]
+        data: '{"user":{"username":"alice","bio":"Changed by the scan","image":"http://frontend/favicon.ico"}}'
+        responseCode: 200
+      - url: http://backend.localhost:${BACKEND_PORT}/api/articles/alice-article-1
+        method: PUT
+        headers: ["Content-Type: application/json"]
+        data: '{"article":{"description":"Changed by the scan","body":"Changed by the scan","tagList":["testing"]}}'
+        responseCode: 200
+
+  - type: requestor
+    requests:
+      - { url: "http://frontend/", responseCode: 200 }
+      - { url: "http://frontend/login/", responseCode: 200 }
+      - { url: "http://frontend/article/bob-article-1/", responseCode: 200 }
+      - { url: "http://frontend/profile/bob/", responseCode: 200 }
+
+  # Everything but logging out, which would end the login during the other attacks.
+  - type: activeScan-config
+    parameters:
+      # As many as the Backend answers at once. More would only wait, and look like slow answers to
+      # the attacks that measure time.
+      threadPerHost: 4
+    inputVectors:
+      urlPath: true
+    excludePaths: ["http://backend.localhost:${BACKEND_PORT}/auth/logout/.*"]
+  - type: activeScan
+    parameters:
+      context: Backend
+      user: alice
+      maxScanDurationInMins: 20
+    policyDefinition: &backend-rules
+      rules:
+        # It opens every address in a browser, which takes minutes, and the API returns no pages.
+        - { id: 40026, name: Cross Site Scripting (DOM Based), threshold: "off" }
+
+  # One at a time, because each of these attacks can end the login that another one uses.
+  - type: script
+    parameters:
+      action: add
+      type: httpsender
+      engine: "ECMAScript : Graal.js"
+      name: log-in-after-logout
+      source: /zap/plans/log-in-after-logout.js
+  - type: script
+    parameters:
+      action: enable
+      type: httpsender
+      name: log-in-after-logout
+  - type: activeScan-config
+    parameters:
+      threadPerHost: 1
+    inputVectors:
+      urlPath: true
+  - type: activeScan
+    parameters:
+      context: Backend
+      user: alice
+      url: http://backend.localhost:${BACKEND_PORT}/auth/logout
+      maxScanDurationInMins: 5
+    policyDefinition: *backend-rules
+
+  - type: activeScan
+    parameters:
+      context: Frontend
+      maxScanDurationInMins: 5
+
+  - type: passiveScan-wait
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: report.json
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: report.html
+      reportTitle: Attack on the Backend and the Frontend
+  - type: export
+    parameters:
+      context: Backend
+      type: har
+      source: all
+      fileName: /zap/wrk/traffic.har
+
+  # These two checks are last, so that the reports are kept even if one fails the plan.
+  - type: requestor
+    parameters:
+      user: alice
+    requests:
+      - url: http://backend.localhost:${BACKEND_PORT}/api/user
+        responseCode: 200
+  - type: script
+    parameters:
+      action: add
+      type: standalone
+      engine: "ECMAScript : Graal.js"
+      name: check-attacks-finished
+      source: /zap/plans/check-attacks-finished.js
+  - type: script
+    parameters:
+      action: run
+      type: standalone
+      name: check-attacks-finished

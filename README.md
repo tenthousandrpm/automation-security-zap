@@ -4,7 +4,7 @@
 
 Security tests for the [RealWorld](https://github.com/realworld-apps/realworld) application, built around [ZAP](https://www.zaproxy.org/). Findings are reported, not fixed, because the application is only the target.
 
-So far, a quick scan covers the Backend and the Frontend. It only observes traffic and doesn't attack. Security tests check what a scanner can't judge, such as whether one user can change what belongs to another.
+A quick scan covers the Backend and the Frontend on every pull request. It only observes traffic and doesn't attack. A full scan adds real attacks, every week and on demand. Security tests check what a scanner can't judge, such as whether one user can change what belongs to another.
 
 **A passing run doesn't mean that the applications are secure.** It means that ZAP reported nothing above Informational that a person hasn't already checked, and that the security tests found nothing new.
 
@@ -16,7 +16,7 @@ You need Git, Make, [uv](https://docs.astral.sh/uv/) and Docker with Docker Comp
 git clone https://github.com/tenthousandrpm/automation-security-zap.git
 cd automation-security-zap
 make setup
-make scan
+make quick-scan
 make security
 make report
 ```
@@ -25,21 +25,22 @@ Don't clone with `--recurse-submodules`: it also downloads the Backend's bundled
 
 ## Commands
 
-| Command         | What it does                                                           |
-| --------------- | ---------------------------------------------------------------------- |
-| `make setup`    | Fetches both applications, and installs dependencies and a browser     |
-| `make up`       | Starts both applications and waits until they are ready                |
-| `make down`     | Stops both applications and deletes their data                         |
-| `make scan`     | Runs the quick scan on fresh test data, and judges its Alerts          |
-| `make security` | Runs the security tests through ZAP, and judges its Alerts             |
-| `make report`   | Opens ZAP's report of the last scan or security tests                  |
-| `make test`     | Runs the fast tests, which need neither Docker nor ZAP                 |
-| `make lint`     | Checks lint rules, formatting and types                                |
-| `make format`   | Fixes lint problems and formats the code                               |
+| Command           | What it does                                                          |
+| ----------------- | --------------------------------------------------------------------- |
+| `make setup`      | Fetches both applications, and installs dependencies and a browser    |
+| `make up`         | Starts both applications and waits until they are ready               |
+| `make down`       | Stops both applications and deletes their data                        |
+| `make quick-scan` | Observes both applications without attacking, and judges ZAP's Alerts |
+| `make scan`       | Runs the quick scan and then attacks, in about 7 minutes              |
+| `make security`   | Runs the security tests through ZAP, and judges its Alerts            |
+| `make report`     | Opens ZAP's report of the last scan, attack or security tests         |
+| `make test`       | Runs the fast tests, which need neither Docker nor ZAP                |
+| `make lint`       | Checks lint rules, formatting and types                               |
+| `make format`     | Fixes lint problems and formats the code                              |
 
 After `make up`, the Frontend is at <http://localhost:3003> and the Backend at <http://backend.localhost:8003/api>, on this machine only. To use other ports, set `FRONTEND_PORT`, `BACKEND_PORT` and, for the security tests, `ZAP_PORT`.
 
-## What a scan does
+## What the quick scan does
 
 1. It deletes the old data, starts both applications, and creates two users with articles and comments through the API.
 2. ZAP logs in as one of them, imports the Backend's API definition and sends a request to every endpoint, as the plan in `zap/quick-scan.yaml` says. ZAP runs on a network with no way out, so it can't contact any other host.
@@ -52,9 +53,24 @@ The results are in `results/quick-scan/`: ZAP's report as `report.html` and `rep
 To see the two safeguards work:
 
 ```bash
-make scan SCAN_PASSWORD=wrong   # the login fails, so the run fails
-make scan PAUSE=00:06:00        # the token expires after 5 minutes, and ZAP logs in again
+make quick-scan SCAN_PASSWORD=wrong   # the login fails, so the run fails
+make quick-scan PAUSE=00:06:00        # the token expires after 5 minutes, and ZAP logs in again
 ```
+
+## What the full scan adds
+
+`make scan` runs the quick scan first and then the attack in `zap/full-scan.yaml`, on the same data. It takes about 7 minutes, and fails if its attacks take longer than about half an hour. CI runs it [every Monday and on demand](https://github.com/tenthousandrpm/automation-security-zap/actions/workflows/full-scan.yml), but not on pull requests.
+
+- **What it attacks**: mostly the Backend, logged in as Alice. ZAP puts attacks into parameters, JSON fields and parts of addresses: SQL, command and template injection, script injection, path traversal and more. It also provokes errors, to see whether they leak anything. The Frontend's server only returns static files, so its attack is short.
+- **Missing headers and cross-origin settings** need no attack. ZAP judges them from the traffic it observes, in both parts.
+- **What it can't reach**: like the quick scan, it runs on a network with no way out.
+- **What it leaves out**: attacks meant for other databases and languages, and the email address and password in `PUT /api/user`. An attack would change them and lock ZAP out. Registration attacks the same two fields. An article's title is only attacked when creating one, because it decides the address. The Backend also isn't checked for script injection in a browser, because its API returns no pages.
+
+Attacks can end a login, so ZAP logs in again whenever the Backend refuses its token. The run fails if one of those logins is refused, because ZAP would otherwise continue logged out without a word. On the Backend, attacks on the logout endpoints come last.
+
+The gate then judges the Alerts of both parts together. It also warns about Known Alerts that ZAP no longer reports. That doesn't fail the run, because attack scans vary. Alerts that don't appear every time are noted in `known-alerts.yaml`.
+
+The attack's results are in `results/full-scan/`, next to those of the quick scan. `make report` opens the attack's. CI keeps both as the `full-scan-reports` artifact.
 
 ## What the security tests check
 
@@ -102,8 +118,6 @@ Then add an entry to `known-alerts.yaml`, with the number of the `issue` or the 
 ```
 
 Write the endpoint as the gate prints it. Addresses that differ only in a slug, username or id are one endpoint, and the patterns come from the Backend's API definition and the Frontend's list of routes. The Frontend's built files are written without the parts of their names that a build can change, such as `/main.{hash}.js` and `/{number}.{hash}.js`. An address that matches no pattern is listed as it is.
-
-After a full scan, which doesn't exist yet, the gate also warns about Known Alerts that ZAP no longer reports. That doesn't fail the run, because attack scans vary.
 
 ## Further reading
 

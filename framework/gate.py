@@ -176,16 +176,20 @@ def main() -> int:
     parser.add_argument("frontend_router", type=Path, help="the Frontend's list of routes")
     parser.add_argument("known_alerts", type=Path, help="the list of Known Alerts")
     parser.add_argument(
-        "--full-scan", action="store_true", help="warn about Known Alerts that weren't reported"
+        "--attack-report",
+        type=Path,
+        help="the report of a full scan's attack. Known Alerts in neither report cause a warning",
     )
     args = parser.parse_args()
 
     report = json.loads(args.report.read_text())
+    if args.attack_report:
+        report["site"] += json.loads(args.attack_report.read_text())["site"]
     requests = json.loads(args.traffic.read_text())["log"]["entries"]
     endpoints = Endpoints(api_definition_from(requests), args.frontend_router.read_text())
     known = yaml.safe_load(args.known_alerts.read_text()) or []
     try:
-        verdict = judge(report, known, endpoints, full_scan=args.full_scan)
+        verdict = judge(report, known, endpoints, full_scan=args.attack_report is not None)
     except InvalidEntry as error:
         print(f"Alert gate: FAILED. {args.known_alerts} is invalid. {error}.")
         return 1

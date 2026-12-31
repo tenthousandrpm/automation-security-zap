@@ -1,5 +1,8 @@
 # The Known Alerts. README.md says how to judge a new Alert and add it here. An endpoint is written
 # as a pattern, such as /api/articles/{slug} in the Backend or /article/{slug}/ in the Frontend.
+#
+# A full scan warns about the Known Alerts that it doesn't report. A comment marks those that not every
+# full scan reports, so that their warning is no surprise.
 - application: Backend
   rule: 90022
   name: Application Error Disclosure
@@ -45,6 +48,7 @@
     An open API needs this setting.
   alerts:
     - { method: GET, endpoint: /api/articles }
+    # Only the security tests report this, never a full scan.
     - { method: GET, endpoint: /api/articles/feed }
     - { method: GET, endpoint: "/api/articles/{slug}" }
     - { method: GET, endpoint: "/api/articles/{slug}/comments" }
@@ -69,6 +73,7 @@
     Django's login page for its admin pages shows nothing that another user wrote. It only repeats the
     email address that the visitor typed, and escapes it. This doesn't cover the pages behind it.
   alerts:
+    # Only the security tests report these, never a full scan.
     - { method: GET, endpoint: /admin/login/ }
     - { method: POST, endpoint: /admin/login/ }
 
@@ -80,8 +85,38 @@
     page's own form contains a token for the same purpose, so hiding the cookie from scripts would
     protect nothing.
   alerts:
+    # Only the security tests report these, never a full scan.
     - { method: GET, endpoint: /admin/login/, parameter: csrftoken }
     - { method: POST, endpoint: /admin/login/, parameter: csrftoken }
+
+- application: Backend
+  rule: 40014
+  name: Cross Site Scripting Weakness (Persistent in JSON Response)
+  reason: >-
+    The Backend returns a script that a user wrote unchanged, but as JSON and with the header that
+    stops a browser from guessing another type, so no browser runs it. What matters is how a page
+    shows it, and the security tests check that the Frontend runs no script in articles or comments.
+  alerts:
+    - { method: GET, endpoint: /api/articles, parameter: title }
+    - { method: GET, endpoint: /api/articles, parameter: description }
+    - { method: GET, endpoint: "/api/articles/{slug}/comments", parameter: body }
+    # ZAP reports a tag in only one of these places, and not always the same one.
+    - { method: GET, endpoint: /api/articles, parameter: "tagList[0]" }
+    - { method: GET, endpoint: /api/tags, parameter: "tagList[0]" }
+
+- application: Frontend
+  rule: 10106
+  name: HTTP Only Site
+  reason: >-
+    The Frontend has no HTTPS here because this repository's setup serves it over plain HTTP, on this
+    machine only. A deployment would put HTTPS in front of it, so this isn't a problem of the fork
+    (docs/adr/0002-test-each-fork-as-it-would-be-deployed.md).
+  alerts:
+    # ZAP reports only one of the pages that it attacks, and not always the same one.
+    - { method: GET, endpoint: / }
+    - { method: GET, endpoint: /login/ }
+    - { method: GET, endpoint: "/article/{slug}/" }
+    - { method: GET, endpoint: "/profile/{username}/" }
 
 - application: Frontend
   rule: 90003
@@ -180,6 +215,7 @@
   name: Sensitive Information in Browser localStorage
   issue: 13
   alerts:
+    # Seen in some scans only.
     - { method: GET, endpoint: /login/, parameter: persist:root }
     - { method: GET, endpoint: "/profile/{username}/", parameter: persist:root }
 
