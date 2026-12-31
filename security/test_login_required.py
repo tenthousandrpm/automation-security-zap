@@ -3,11 +3,11 @@
 from typing import Any
 
 import httpx
+import pytest
 
 from security.conftest import Register, User
 
-# Meant for everyone. Any other endpoint in the API definition has to refuse, so a new one is tested
-# too, and one that loses its login in the Backend isn't skipped.
+# Meant for everyone.
 PUBLIC = {
     "POST /api/users",
     "POST /api/users/login",
@@ -20,53 +20,60 @@ PUBLIC = {
     "POST /auth/refresh/",
 }
 
-# Valid content, so that a request could only be refused because it has no login.
-BODIES: dict[str, Any] = {
+# With valid content where there is any, so that only the missing login is a reason to refuse.
+NEED_A_LOGIN: dict[str, Any] = {
+    "GET /api/user": None,
     "PUT /api/user": {"user": {"bio": "Taken over"}},
+    "POST /api/profiles/{username}/follow": None,
+    "DELETE /api/profiles/{username}/follow": None,
+    "GET /api/articles/feed": None,
     "POST /api/articles": {
         "article": {"title": "No login", "description": "No login", "body": "No login"}
     },
     "PUT /api/articles/{slug}": {"article": {"body": "Taken over"}},
+    "DELETE /api/articles/{slug}": None,
+    "POST /api/articles/{slug}/favorite": None,
+    "DELETE /api/articles/{slug}/favorite": None,
     "POST /api/articles/{slug}/comments": {"comment": {"body": "No login"}},
+    "DELETE /api/articles/{slug}/comments/{comment_id}": None,
+    "GET /auth/sessions/": None,
+    "DELETE /auth/sessions/{session_id}/": None,
+    "POST /auth/logout/": None,
+    "POST /auth/logout/all/": None,
 }
 
 
-def test_every_endpoint_that_needs_a_login_refuses_a_request_without_a_token(
-    visitor: httpx.Client, register: Register
+def test_every_endpoint_is_listed_here(visitor: httpx.Client) -> None:
+    """A new endpoint fails this test until somebody decides whether it needs a login."""
+    definition = visitor.get("/openapi.json").raise_for_status().json()
+
+    operations = {
+        f"{method.upper()} {path}"
+        for path, methods in definition["paths"].items()
+        for method in methods
+    }
+    assert operations == PUBLIC | NEED_A_LOGIN.keys()
+
+
+@pytest.mark.parametrize("operation", NEED_A_LOGIN)
+def test_a_request_without_a_token_is_refused(
+    visitor: httpx.Client, register: Register, operation: str
 ) -> None:
     owner, followed = register(), register()
     slug = owner.write_article()
     comment = owner.write_comment(slug)
     owner.send("POST", f"/api/articles/{slug}/favorite").raise_for_status()
     owner.send("POST", f"/api/profiles/{followed.name}/follow").raise_for_status()
-    [session] = [session["id"] for session in owner.read("/auth/sessions/")]
     before = visible_state(owner, followed, slug)
 
-    definition = visitor.get("/openapi.json").raise_for_status().json()
-    operations = {
-        f"{method.upper()} {path}": (method.upper(), path)
-        for path, methods in definition["paths"].items()
-        for method in methods
-    }
-    assert operations.keys() >= PUBLIC | BODIES.keys()
+    method, path = operation.split()
+    address = path.format(
+        slug=slug, username=followed.name, comment_id=comment, session_id=owner.session_id()
+    )
+    response = visitor.request(method, address, json=NEED_A_LOGIN[operation])
 
-    problems = []
-    for operation, (method, path) in operations.items():
-        if operation in PUBLIC:
-            continue
-        address = path.format(
-            slug=slug, username=followed.name, comment_id=comment, session_id=session
-        )
-        response = visitor.request(method, address, json=BODIES.get(operation))
-        if response.status_code not in (httpx.codes.UNAUTHORIZED, httpx.codes.FORBIDDEN):
-            problems.append(f"{operation} answered with {response.status_code}")
-        # After each request, because a later one could undo what an earlier one did.
-        after = visible_state(owner, followed, slug)
-        if after != before:
-            problems.append(f"{operation} changed something")
-            before = after
-
-    assert problems == []
+    assert response.status_code in (httpx.codes.UNAUTHORIZED, httpx.codes.FORBIDDEN)
+    assert visible_state(owner, followed, slug) == before
 
 
 def visible_state(owner: User, followed: User, slug: str) -> list[Any]:

@@ -61,8 +61,8 @@ make scan PAUSE=00:06:00        # the token expires after 5 minutes, and ZAP log
 The tests in `security/` state what a secure application should do, whatever the Backend does now:
 
 - **Access between users**: a user can't edit or delete another user's article, delete another user's comment, or end another user's session. The author of an article can delete any comment on it.
-- **Login**: every endpoint refuses a request without a token, except those meant for everyone. The endpoints come from the Backend's API definition, so a new one is tested too.
-- **Extra fields**: `is_staff` and `is_superuser` have no effect when registering or updating a user. The API doesn't show these fields, so the test tries to log in to Django's admin pages, which only let staff in.
+- **Login**: every endpoint refuses a request without a token, except those meant for everyone. The list of endpoints is compared with the Backend's API definition, so a new one can't be missed.
+- **Extra fields**: sending `is_staff` and `is_superuser` when registering or updating a user gives no access to Django's admin pages. The API doesn't show these fields. HTTP can't show whether `is_superuser` alone was stored, because it has no effect without `is_staff`.
 
 Where a request must be refused, the test also checks that nothing changed. Each test creates its own users and content.
 

@@ -47,6 +47,11 @@ class User:
         )
         return int(response.raise_for_status().json()["comment"]["id"])
 
+    def session_id(self) -> str:
+        """The id of the user's only session."""
+        [session] = self.read("/auth/sessions/")
+        return str(session["id"])
+
 
 type Register = Callable[..., User]
 

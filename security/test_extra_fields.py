@@ -9,7 +9,10 @@ MORE_RIGHTS = {"is_staff": True, "is_superuser": True}
 
 
 def assert_no_access_to_admin_pages(visitor: httpx.Client, user: User) -> None:
-    """The API doesn't show these fields, but only staff can log in to the admin pages."""
+    """The API doesn't show these fields, but only staff can log in to the admin pages.
+
+    This proves nothing about `is_superuser` alone, which has no effect without `is_staff`.
+    """
     visitor.get("/admin/login/").raise_for_status()
     form = {
         "username": user.email,

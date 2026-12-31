@@ -73,7 +73,7 @@ def test_the_author_of_an_article_can_delete_a_comment_on_it(register: Register)
 
 def test_a_user_cannot_end_another_users_session(register: Register) -> None:
     owner, attacker = register(), register()
-    [session] = [session["id"] for session in owner.read("/auth/sessions/")]
+    session = owner.session_id()
 
     response = attacker.send("DELETE", f"/auth/sessions/{session}/")
 
