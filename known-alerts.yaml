@@ -61,6 +61,27 @@
     - { method: POST, endpoint: /api/users/login }
     - { method: PUT, endpoint: /api/user }
 
+- application: Backend
+  rule: 10038
+  name: Content Security Policy (CSP) Header Not Set
+  reason: >-
+    Django's login page for its admin pages shows nothing that another user wrote. It only repeats the
+    email address that the visitor typed, and escapes it. This doesn't cover the pages behind it.
+  alerts:
+    - { method: GET, endpoint: /admin/login/ }
+    - { method: POST, endpoint: /admin/login/ }
+
+- application: Backend
+  rule: 10010
+  name: Cookie No HttpOnly Flag
+  reason: >-
+    This cookie only protects forms against requests from other sites. It isn't a login, and the
+    page's own form contains a token for the same purpose, so hiding the cookie from scripts would
+    protect nothing.
+  alerts:
+    - { method: GET, endpoint: /admin/login/, parameter: csrftoken }
+    - { method: POST, endpoint: /admin/login/, parameter: csrftoken }
+
 - application: Frontend
   rule: 90003
   name: Sub Resource Integrity Attribute Missing
