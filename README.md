@@ -58,7 +58,7 @@ make scan PAUSE=00:06:00        # the token expires after 5 minutes, and ZAP log
 
 ## What the security tests check
 
-The tests in `security/` state what a secure application should do, whatever the Backend does now:
+The tests in `security/` state what a secure application should do, whatever the applications do now:
 
 - **Access between users**: a user can't edit or delete another user's article, delete another user's comment, or end another user's session. The author of an article can delete any comment on it.
 - **Login**: every endpoint refuses a request without a token, except those meant for everyone. The list of endpoints is compared with the Backend's API definition, so a new one can't be missed.

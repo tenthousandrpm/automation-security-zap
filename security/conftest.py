@@ -73,12 +73,12 @@ def visitor() -> Iterator[httpx.Client]:
 
 @pytest.fixture
 def register(visitor: httpx.Client) -> Register:
-    """Registers another user on each call, with any other or extra fields in the request."""
+    """Registers another user on each call, with any field replaced or added."""
 
-    def register(**extra_fields: Any) -> User:
+    def register(**fields: Any) -> User:
         name = unique("user")
         user = {"username": name, "email": f"{name}@example.com", "password": PASSWORD}
-        user |= extra_fields
+        user |= fields
         response = visitor.post("/api/users", json={"user": user})
         token = response.raise_for_status().json()["user"]["token"]
         return User(user["username"], user["email"], token, visitor)

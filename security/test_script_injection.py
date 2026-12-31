@@ -1,12 +1,14 @@
-"""What one user writes can't run a script in another user's browser.
+"""One user can't run a script in another user's browser, and what such a script could steal.
 
 Every payload calls `ran`, a function that these tests add to the browser. The reader logs in and
 only clicks from page to page, because the Frontend forgets the login when a page is loaded again:
 https://github.com/tenthousandrpm/automation-security-zap/issues/16
+
+The editor also shows an article, but only its author gets a link to it. Another user would have to
+open its address, which logs them out, so it isn't tested here.
 """
 
 import os
-import re
 from collections.abc import Iterator
 from typing import Any
 from urllib.parse import urlsplit
@@ -32,28 +34,32 @@ IMAGE_ADDRESSES = {
     ),
 }
 
-FEEDS = ["home", "home, one tag", "profile", "profile, favorites"]
-EVERY_PAGE = ["home", "home, one tag", "article", "profile", "profile, favorites"]
+FEEDS = ["home", "home, your feed", "home, one tag", "profile", "profile, favorites"]
+EVERY_PAGE = [*FEEDS, "article"]
 
 
 class Reader:
     """Another user, logged in to the Frontend, who notices every script that runs."""
 
-    def __init__(self, page: Page) -> None:
+    def __init__(self, page: Page, user: User) -> None:
         self.page = page
+        self.user = user
         self._ran: list[str] = []
         page.expose_function("ran", self._ran.append)
 
-    def log_in(self, user: User) -> None:
+    def log_in(self) -> None:
         self.page.goto("/login/")
-        self.page.locator("[data-test=login-email]").fill(user.email)
+        self.page.locator("[data-test=login-email]").fill(self.user.email)
         self.page.locator("[data-test=login-password]").fill(PASSWORD)
         self.page.locator("[data-test=login-submit]").click()
-        expect(self.page.locator("[data-test=app-header-username]")).to_have_text(user.name)
+        # Not `expect`: a login that fails must not look like the failed assertion of a Finding.
+        profile = self.page.locator("[data-test=app-header-username]")
+        profile.filter(has_text=self.user.name).wait_for()
 
     def visit_all_pages(self, author: User, slug: str) -> Iterator[str]:
         """Open each kind of page that shows the author's content, and name it once it does."""
         [tag] = author.read(f"/api/articles/{slug}")["article"]["tagList"]
+        self.user.send("POST", f"/api/profiles/{author.name}/follow").raise_for_status()
         page = self.page
         preview = page.locator(f'a.preview-link[href="/article/{slug}/"]')
 
@@ -62,6 +68,13 @@ class Reader:
         tag_button = page.locator("[data-test=tag-list]").get_by_role("button", name=tag)
         expect(tag_button).to_be_visible()
         yield "home"
+
+        # A tab is active once its own articles are loading, and no longer those of the last tab.
+        your_feed = page.locator("[data-test=your-feed-tab]")
+        your_feed.click()
+        expect(your_feed).to_contain_class("active")
+        expect(preview).to_be_visible()
+        yield "home, your feed"
 
         tag_button.click()
         expect(page.get_by_role("button", name=f"#{tag}")).to_be_visible()
@@ -78,8 +91,9 @@ class Reader:
         expect(preview).to_be_visible()
         yield "profile"
 
-        page.locator("[data-test=profile-tab-favorited-articles]").click()
-        expect(page).to_have_url(re.compile("favorited="))
+        favorites = page.locator("[data-test=profile-tab-favorited-articles]")
+        favorites.click()
+        expect(favorites).to_contain_class("active")
         expect(preview).to_be_visible()
         yield "profile, favorites"
 
@@ -129,8 +143,8 @@ def context(context: BrowserContext) -> BrowserContext:
 
 @pytest.fixture
 def reader(page: Page, register: Register) -> Reader:
-    reader = Reader(page)
-    reader.log_in(register())
+    reader = Reader(page, register())
+    reader.log_in()
     return reader
 
 
@@ -149,17 +163,24 @@ def with_an_image(user: User, **changes: str) -> User:
     return user
 
 
-def assert_harmless(reader: Reader, author: User, slug: str, text: str, pages: list[str]) -> None:
-    """The text is shown on these pages as it was written, and runs nothing on any page."""
-    shown = []
+def visit_without_scripts(reader: Reader, author: User, slug: str) -> Iterator[str]:
+    """Visit all pages, and fail on the first one that runs a script or offers a link to one."""
     for name in reader.visit_all_pages(author, slug):
         assert reader.scripts_that_ran() == [], f"a script ran on this page: {name}"
         links = reader.page.locator('a[href^="javascript:" i]')
         assert links.count() == 0, f"a link runs a script on this page: {name}"
-        if reader.page.get_by_text(text).first.is_visible():
-            shown.append(name)
+        yield name
+
+
+def assert_harmless(reader: Reader, author: User, slug: str, text: str, pages: list[str]) -> None:
+    """The text is shown on these pages as it was written, and runs nothing on any page."""
+    shown = {
+        name
+        for name in visit_without_scripts(reader, author, slug)
+        if reader.page.get_by_text(text).first.is_visible()
+    }
     # Without this, a page that leaves the text out would look like a safe one.
-    assert shown == pages
+    assert shown == set(pages)
 
 
 @pytest.mark.parametrize(
@@ -213,8 +234,7 @@ def test_a_script_in_a_profile_image_does_not_run(
     author = with_an_image(register(), image=address)
     slug = publish(author)
 
-    for name in reader.visit_all_pages(author, slug):
-        assert reader.scripts_that_ran() == [], f"a script ran on this page: {name}"
+    for name in visit_without_scripts(reader, author, slug):
         addresses = reader.page.locator("img").evaluate_all(
             "images => images.map(image => image.getAttribute('src'))"
         )
@@ -265,10 +285,12 @@ def test_a_script_on_the_page_cannot_read_the_login_token(page: Page, register: 
     page.on("request", lambda request: sent.append(request.headers.get("authorization", "")))
 
     # Login ends on the user's profile, which the Frontend requests with the token.
-    Reader(page).log_in(register())
+    Reader(page, register()).log_in()
 
     tokens = [header.removeprefix("Bearer ") for header in sent if header]
-    assert tokens, "the Frontend sent no login token, so there was none to look for"
+    if not tokens:
+        # Not an assertion, which would look like the Finding.
+        pytest.fail("the Frontend sent no login token, so there was none to look for")
     assert not is_readable(page, tokens), "a script can read the login token"
 
 
